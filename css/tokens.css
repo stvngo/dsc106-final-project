@@ -1,0 +1,36 @@
+/* Fire After Dark: tokens.
+   Colour tokens are rewritten by js/sky.js as the page scrolls (see SKIES there).
+   The values here are the night sky, used for the first paint and if scripts fail. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0d12;
+  --surface: #14171e;
+  --ink: #f0efec;
+  --ink-2: #c3c2b7;
+  --muted: #96958f;
+  --line: #2a2d33;
+  --rule: #52545a;
+  --land: #1f2228;
+  --coast: #565860;
+  --night: #25272d;
+  --palisades: #3987e5;
+  --eaton: #d95926;
+  --hughes: #199e70;
+  --other: #8f8e88;
+  --unmatched: #44474c;
+  --burned: #63656a;
+  --range: #44474c;
+  --summer: #56585d;
+  --la: #9085e9;
+  --accent: #f2a65a;
+  --ember: #ff8a3d;
+
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+
+  --page: 1180px;
+  --measure: 34rem;
+  --rail-h: 44px;
+  --radius: 12px;
+}

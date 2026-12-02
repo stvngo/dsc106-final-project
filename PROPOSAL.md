@@ -1,7 +1,7 @@
 # Fire After Dark: The January 2025 Los Angeles Fires, Seen From Space
 
 **DSC 106 Final Project Proposal**
-**Team:** Steven Ngo, _(add teammates)_
+**Team:** Steven Ngo, Aditya Mittal, Leo Wong
 
 ## Summary
 

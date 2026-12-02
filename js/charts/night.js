@@ -1,0 +1,232 @@
+/* The night, scrubbed. Scroll position is the clock: 9:30 a.m. January 7 to 10:30 a.m. January 8.
+   A map of the burning pixels and a linked power strip share that clock, and so does the sky. */
+import { HOUR, MIN, clamp, fitProjection, fmtClock, fmtDay, fmtInt, fmtWhen, geomBounds, nightRects, parseTime, part, pixelPath, planarPath, reducedMotion, svgFor, tooltip, width } from "../util.js";
+import { setRailNote } from "../scroll.js";
+import { laBase } from "../basemap.js";
+
+const d3 = window.d3;
+const T0 = parseTime("2025-01-07T09:30");
+const T1 = parseTime("2025-01-08T10:30");
+const FIRES = ["palisades", "eaton"];
+const PLACES = [
+  ["Malibu", -118.78, 34.026, "below"], ["Pacific Palisades", -118.526, 34.045, "below"], ["Santa Monica", -118.491, 34.014, "below"],
+  ["Downtown LA", -118.243, 34.052, "below"], ["Pasadena", -118.144, 34.148, "below"], ["Altadena", -118.131, 34.19, "above"],
+];
+/* Sky states through the scrub, by clock time. */
+const SKY = [
+  ["2025-01-07T09:30", "day"], ["2025-01-07T15:10", "day"], ["2025-01-07T16:20", "golden"], ["2025-01-07T17:15", "dusk"],
+  ["2025-01-07T18:40", "night"], ["2025-01-08T06:10", "night"], ["2025-01-08T07:20", "ash"], ["2025-01-08T10:30", "ash"],
+];
+const pOf = (t) => (t - T0) / (T1 - T0);
+
+export function create(root, { data, NAME, context, sky }) {
+  const elMap = part(root, "map");
+  const elStrip = part(root, "strip");
+  const section = root.closest(".scrolly");
+  const F48 = data.first48;
+  const f48Start = parseTime(F48.start);
+  const reported = parseTime(data.fires.find((f) => f.id === "palisades").reported[0]);
+  let p = 0;
+  let D = null;      // drawing state built by build()
+
+  // Text cards carry a time; the scroll engine places them from data-p.
+  for (const card of section.querySelectorAll(".step[data-time]")) card.dataset.p = pOf(parseTime(card.dataset.time)).toFixed(4);
+
+  // Per fire: frames as maps, and the first step at which each pixel burns.
+  const G = Object.fromEntries(FIRES.map((f) => {
+    const g = data.growth[f];
+    const frames = g.frames.map((fr) => new Map(fr));
+    const first = new Map();
+    frames.forEach((fr, k) => fr.forEach((_, i) => { if (!first.has(i)) first.set(i, k); }));
+    return [f, { start: parseTime(g.start), step: g.stepMin * MIN, frames, first }];
+  }));
+  const pixels = FIRES.flatMap((f) => [...G[f].first.keys()].map((i) => ({ ...data.pixels[i], i, fire: f })));
+  const maxMW = d3.max(FIRES.flatMap((f) => data.growth[f].frames.flat()), (d) => d[1]);
+  const level = d3.scaleSqrt().domain([0, maxMW]).range([0, 1]).clamp(true);
+
+  /* Power of one pixel at time t, interpolated between the two half-hour frames around it. */
+  function pixelAt(d, t) {
+    const g = G[d.fire];
+    const k = (t - g.start) / g.step - 0.5;           // frames are half-hour averages: centre them
+    const k0 = Math.floor(k);
+    const a = g.frames[Math.max(0, k0)]?.get(d.i) || 0;
+    const b = g.frames[Math.max(0, k0 + 1)]?.get(d.i) || 0;
+    const started = t >= g.start;
+    const mw = started ? a + (b - a) * (k - k0) : 0;
+    return { mw, burned: started && g.first.get(d.i) < (t - g.start) / g.step };
+  }
+
+  /* Fire power in GW at time t, interpolated on the half-hourly series. */
+  function gwAt(f, t) {
+    const k = (t - f48Start) / (F48.stepMin * MIN) - 0.5;
+    const k0 = clamp(Math.floor(k), 0, F48[f].length - 1);
+    const k1 = clamp(k0 + 1, 0, F48[f].length - 1);
+    return Math.max(0, F48[f][k0] + (F48[f][k1] - F48[f][k0]) * clamp(k - k0));
+  }
+
+  function build() {
+    const perim = data.perimeters.features.filter((f) => FIRES.includes(f.properties.fire));
+    const [[x0, y0], [x1, y1]] = geomBounds([...pixels.map((d) => d.p), ...perim.map((f) => f.geometry.coordinates)]);
+    const narrow = window.matchMedia("(max-width: 880px)").matches;
+    // Power strip: the same clock on the x axis.
+    const SW = width(elStrip);
+    const SH = narrow ? 76 : 104;
+    const m = { top: 8, right: 10, bottom: 24, left: 30 };
+    const iw = SW - m.left - m.right;
+    const ih = SH - m.top - m.bottom;
+    const ssvg = svgFor(elStrip, SW, SH);
+    const g = ssvg.append("g").attr("transform", `translate(${m.left},${m.top})`);
+    const x = d3.scaleUtc().domain([T0, T1]).range([0, iw]);
+    const y = d3.scaleLinear().domain([0, 28]).range([ih, 0]);
+    nightRects(g, F48.nights, x, ih);
+    g.append("g").attr("class", "axis y").call(d3.axisLeft(y).tickValues([0, 10, 20]).tickSize(3));
+    g.append("text").attr("class", "label small").attr("x", -m.left).attr("y", 2).text("GW");
+    const xa = g.append("g").attr("class", "axis x").attr("transform", `translate(0,${ih})`)
+      .call(d3.axisBottom(x).ticks(d3.utcHour.every(narrow ? 6 : 3)).tickFormat((t) => (t.getUTCHours() === 0 ? fmtDay(t) : fmtClock(t))).tickSizeOuter(0));
+    xa.selectAll("text").attr("dy", "0.9em");
+    const clipId = "night-played";
+    const clip = ssvg.append("defs").append("clipPath").attr("id", clipId).append("rect").attr("y", -4).attr("height", ih + 8);
+    const times = d3.range(F48.palisades.length).map((i) => new Date(+f48Start + (i + 0.5) * F48.stepMin * MIN));
+    const line = d3.line().x((_, i) => x(times[i])).y((v) => y(v)).defined((_, i) => times[i] >= T0 - 30 * MIN && times[i] <= +T1 + 30 * MIN);
+    const dots = {};
+    for (const f of FIRES) {
+      g.append("path").datum(F48[f]).attr("d", line).style("fill", "none").style("stroke", `var(--${f})`).attr("stroke-width", 1.5).style("opacity", 0.22);
+      g.append("path").datum(F48[f]).attr("d", line).style("fill", "none").style("stroke", `var(--${f})`).attr("stroke-width", 2.2).attr("clip-path", `url(#${clipId})`);
+      dots[f] = g.append("circle").attr("r", 4.5).style("fill", `var(--${f})`).style("stroke", "var(--surface)").attr("stroke-width", 2);
+    }
+    const marker = g.append("line").attr("class", "marker").attr("y1", -4).attr("y2", ih);
+
+    const readouts = d3.select(part(root, "readouts"));
+    readouts.selectAll("*").remove();
+    const out = {};
+    for (const f of FIRES) {
+      const r = readouts.append("div").attr("class", "readout");
+      out[f] = r.append("b");
+      const lab = r.append("span");
+      lab.append("i").attr("class", "swatch").style("background", `var(--${f})`);
+      lab.append("span").text(`${NAME[f]}, GW`);
+    }
+
+    // The clock and readouts need their text before the free area is measured.
+    if (!part(root, "clock").textContent) { part(root, "clock").textContent = "10:30 a.m."; part(root, "clock-sub").textContent = "Jan 7"; }
+    for (const f of FIRES) out[f].text("–");
+
+    // The map fills the screen. The fires are fitted into the part of it that the clock,
+    // the power strip and the text cards leave free.
+    const W = Math.max(320, elMap.clientWidth);
+    const H = Math.max(320, elMap.clientHeight);
+    const stage = root.getBoundingClientRect();
+    const hud = part(root, "hud").getBoundingClientRect();
+    root.style.setProperty("--hud-h", `${Math.round(hud.height)}px`);
+    const dock = part(root, "dock").getBoundingClientRect();
+    const card = section.querySelector(".step");
+    const free = narrow
+      ? [[20, dock.bottom - stage.top + 34], [W - 20, H - 250]]
+      : [[card.offsetLeft + card.offsetWidth + 48, hud.bottom - stage.top + 44], [W - 48, dock.top - stage.top - 36]];
+    if (free[1][1] - free[0][1] < 120) free[1][1] = free[0][1] + 120;
+    const proj = d3.geoMercator().fitExtent(free, { type: "MultiPoint", coordinates: [[x0, y0], [x1, y1], [x0, y1], [x1, y0]] });
+    const path = planarPath(proj);
+    const svg = svgFor(elMap, W, H).attr("class", "full-bleed");
+    svg.append("defs").append("filter").attr("id", "night-blur").attr("x", "-60%").attr("y", "-60%").attr("width", "220%").attr("height", "220%")
+      .append("feGaussianBlur").attr("stdDeviation", clamp(proj.scale() / 1400, 5, 22));
+    laBase(svg, proj, W, H, data, context);
+    svg.append("g").selectAll("path").data(perim).join("path").attr("class", "perimeter faint").attr("d", path);
+    const px = pixelPath(proj);
+    const glow = svg.append("g").attr("class", "heat-glow").attr("filter", "url(#night-blur)").selectAll("path").data(pixels).join("path").attr("d", px);
+    const pix = svg.append("g").attr("class", "heat").selectAll("path").data(pixels).join("path")
+      .attr("class", "pixel").attr("d", px)
+      .on("pointermove", (event, d) => {
+        const s = pixelAt(d, D.t);
+        tooltip.show(event, `${NAME[d.fire]} pixel`, [
+          ["First seen", fmtWhen(parseTime(d.first))],
+          ["Power now", s.mw > 0 ? `${fmtInt(s.mw)} MW` : "not burning"],
+        ]);
+      })
+      .on("pointerleave", tooltip.hide);
+    const places = svg.append("g").selectAll("g").data(PLACES.filter((d) => !narrow || !["Santa Monica", "Pasadena"].includes(d[0]))).join("g").attr("class", "place")
+      .attr("transform", (d) => `translate(${proj([d[1], d[2]])})`);
+    places.append("circle").attr("r", 2);
+    places.append("text").attr("class", "map-label").attr("text-anchor", "middle").attr("y", (d) => (d[3] === "above" ? -7 : 14)).text((d) => d[0]);
+    svg.append("text").attr("class", "label small").attr("x", proj([-118.62, 33.9])[0]).attr("y", proj([-118.62, 33.9])[1])
+      .attr("text-anchor", "middle").style("font-style", "italic").text("Pacific Ocean");
+    // Fire names sit above each final perimeter.
+    for (const f of perim) {
+      const [[bx0], [bx1, by1]] = geomBounds([f.geometry.coordinates]);
+      const [lx, ly] = proj([(bx0 + bx1) / 2, by1]);
+      svg.append("text").attr("class", "fire-label map-label").attr("x", lx).attr("y", ly - 12).attr("text-anchor", "middle").text(`${NAME[f.properties.fire]} Fire`);
+    }
+    // Scale bar and colour key sit just under the fires.
+    const ky = free[1][1] + (narrow ? 30 : 22);
+    const kmPx = proj([-118 + 10 / (111.32 * Math.cos((34.1 * Math.PI) / 180)), 34.1])[0] - proj([-118, 34.1])[0];
+    const bar = svg.append("g").attr("class", "scalebar").attr("transform", `translate(${free[0][0]},${ky})`);
+    bar.append("path").attr("d", `M0,-4V0H${kmPx}V-4`);
+    bar.append("text").attr("class", "map-key map-label").attr("x", kmPx + 6).attr("y", 0).text("10 km");
+    const key = svg.append("g").attr("transform", `translate(${free[1][0] - 150},${ky})`);
+    const grad = svg.select("defs").append("linearGradient").attr("id", "night-heat");
+    const keyStops = grad.selectAll("stop").data(d3.range(0, 1.01, 0.1)).join("stop").attr("offset", (t) => `${t * 100}%`);
+    key.append("rect").attr("x", 34).attr("y", -8).attr("width", 60).attr("height", 8).attr("rx", 2).style("fill", "url(#night-heat)");
+    key.append("text").attr("class", "map-key map-label").attr("x", 28).attr("text-anchor", "end").text("Less");
+    key.append("text").attr("class", "map-key map-label").attr("x", 100).text("more MW");
+
+    D = { pix: pix.nodes(), glow: glow.nodes(), keyStops, x, y, clip, marker, dots, out, t: T0, last: null };
+    recolor();
+    draw();
+  }
+
+  function draw() {
+    if (!D) return;
+    let t = new Date(+T0 + p * (T1 - T0));
+    if (reducedMotion()) t = new Date(Math.round(t / (30 * MIN)) * 30 * MIN);
+    D.t = t;
+
+    D.pix.forEach((node, i) => {
+      const d = node.__data__;
+      const s = pixelAt(d, t);
+      const key = s.mw > 0 ? Math.round(level(s.mw) * 32) : s.burned ? -1 : -2;
+      if (node._key === key) return;
+      node._key = key;
+      node.style.fill = key >= 0 ? sky.heat(key / 32) : "var(--burned)";
+      node.style.opacity = key >= 0 ? 0.94 : key === -1 ? 0.5 : 0;
+      node.style.pointerEvents = key > -2 ? "auto" : "none";
+      const g = D.glow[i];
+      g.style.fill = key >= 0 ? sky.heat(key / 32) : "none";
+      g.style.opacity = key >= 0 ? 0.35 + 0.65 * (key / 32) : 0;
+    });
+
+    const xt = D.x(t);
+    D.marker.attr("x1", xt).attr("x2", xt);
+    D.clip.attr("x", -2).attr("width", xt + 2);
+    for (const f of FIRES) {
+      const v = gwAt(f, t);
+      D.dots[f].attr("cx", xt).attr("cy", D.y(v)).style("opacity", v > 0.05 ? 1 : 0);
+      D.out[f].text(v > 0.05 ? v.toFixed(1) : "–");
+    }
+
+    // The satellite scans every 5 minutes: the clock ticks in those steps.
+    const shown = new Date(Math.floor(t / (5 * MIN)) * 5 * MIN);
+    const label = `${fmtClock(shown)}`;
+    if (label !== D.last) {
+      D.last = label;
+      part(root, "clock").textContent = label;
+      const h = (shown - reported) / HOUR;
+      const dark = F48.nights.some(([a, b]) => shown >= parseTime(a) && shown < parseTime(b));
+      part(root, "clock-sub").textContent = `${fmtDay(shown)} · ${h < 0 ? "before the first report" : `${h.toFixed(1)} h after the first report`}${dark ? " · night" : ""}`;
+    }
+    setRailNote(p > 0 && p < 1 ? `${fmtDay(shown)}, ${label}` : null);
+  }
+
+  /* The heat ramp differs between dark and light pages: repaint when the page tone changes. */
+  function recolor() {
+    if (!D) return;
+    D.keyStops.attr("stop-color", (t) => sky.heat(t));
+    for (const node of D.pix) node._key = null;
+  }
+  sky.onChange(() => { recolor(); draw(); });
+
+  build();
+  return {
+    resize: build,
+    progress(v) { p = v; draw(); },
+    skyStops: () => SKY.map(([time, sky]) => ({ p: pOf(parseTime(time)), sky })),
+  };
+}

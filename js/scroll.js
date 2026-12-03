@@ -32,8 +32,17 @@ function layout() {
     const narrow = window.matchMedia("(max-width: 880px)").matches;
     for (const card of sc.querySelectorAll(".step[data-p]")) {
       const at = narrow ? vh - card.offsetHeight - 16 : vh * 0.5 - card.offsetHeight / 2;
-      card.style.top = `${+card.dataset.p * run + at}px`;
-      card._hold = (+card.dataset.hold || 0) * run;      // scroll distance this card stays put for
+      const top = +card.dataset.p * run + at;
+      const hold = (+card.dataset.hold || 0) * run;       // scroll distance this card stays put for
+      if (card._track) {
+        // A card the chart pauses on rides in a taller track and sticks at its reading position
+        // for the length of the pause. The browser does the sticking, so the card does not shake.
+        card._track.style.top = `${top - hold / 2}px`;
+        card._track.style.height = `${card.offsetHeight + hold}px`;
+        card.style.top = `${at}px`;
+      } else {
+        card.style.top = `${top}px`;
+      }
     }
   }
 
@@ -120,18 +129,17 @@ function updateSteps(vh) {
 
 /* Cards of a timed scrolly fade in as they reach their reading position and fade out as they
    leave it, so only one moment of the story is in focus at a time. A card with data-hold (the
-   chart pauses there) stays at its reading position for the length of the pause. */
+   chart pauses there) is held at its reading position by its sticky track (see layout), so here
+   it simply reads as centred for the length of the pause. */
 function fadeTimedCards(vh) {
   const narrow = window.matchMedia("(max-width: 880px)").matches;
   for (const card of timedCards) {
     const r = card.getBoundingClientRect();
-    const mid = (r.top + r.bottom) / 2 - (card._ty || 0);      // where the card would be if it only scrolled
+    const mid = (r.top + r.bottom) / 2 - (card._ty || 0);      // where the card is, without its fade offset
     const anchor = narrow ? vh - r.height / 2 - 16 : vh / 2;
-    const half = (card._hold || 0) / 2;
-    const pin = clamp(mid - anchor, -half, half);
-    const d = Math.abs(mid - anchor - pin) / (vh / 2);
+    const d = Math.abs(mid - anchor) / (vh / 2);
     const o = Math.round(clamp(1 - (d - 0.28) / 0.42) * 50) / 50;
-    const ty = -pin + (reducedMotion() ? 0 : (1 - o) * 14);
+    const ty = reducedMotion() ? 0 : (1 - o) * 14;
     if (card._o === o && card._ty === ty) continue;
     card._o = o;
     card._ty = ty;
@@ -150,6 +158,15 @@ export function initScroll(registry) {
     line: el.dataset.trigger === "center" ? 0.5 : +el.dataset.trigger || 0,
   }));
   timedCards = [...document.querySelectorAll(".scrolly[data-timed] .step")];
+  // Cards the chart pauses on get a track to stick inside (positioned in layout()).
+  for (const card of timedCards) {
+    if (!card.dataset.hold || card._track) continue;
+    const track = document.createElement("div");
+    track.className = "hold-track";
+    card.before(track);
+    track.append(card);
+    card._track = track;
+  }
   buildRail();
   layout();
   frame();

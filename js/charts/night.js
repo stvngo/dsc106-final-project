@@ -19,7 +19,7 @@ const SKY = [
 ];
 /* Pauses: the clock stops at these moments while the scroll carries on, and the power strip
    explains what is on screen. Each entry is a time and the share of the scroll it takes. */
-const HOLDS = [["2025-01-07T23:30", 0.065], ["2025-01-08T10:30", 0.065]].map(([time, w]) => ({ tau: (parseTime(time) - T0) / (T1 - T0), w }));
+const HOLDS = [["2025-01-07T23:30", 0.04], ["2025-01-08T10:30", 0.04]].map(([time, w]) => ({ tau: (parseTime(time) - T0) / (T1 - T0), w }));
 const MOVING = 1 - HOLDS.reduce((sum, h) => sum + h.w, 0);
 HOLDS.reduce((before, h) => { h.p0 = h.tau * MOVING + before; return before + h.w; }, 0);
 const USUAL_PEAK = parseTime("2025-01-07T15:30");   // middle of the 3 p.m. hour, the summer peak

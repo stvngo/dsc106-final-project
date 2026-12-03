@@ -32,12 +32,14 @@ strong { font-weight: 600; }
 }
 .rail.is-top { opacity: 0; transform: translateY(-100%); pointer-events: none; }
 .rail-title { color: var(--ink); text-decoration: none; text-transform: uppercase; letter-spacing: 0.1em; white-space: nowrap; }
-.rail-dots { display: flex; gap: 2px; list-style: none; margin: 0 auto; padding: 0; }
+/* The dots sit at the true centre of the bar, so the changing label on the right (a clock during
+   the night map) cannot push them sideways. */
+.rail-dots { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .rail-dots a { display: grid; place-items: center; width: 22px; height: 24px; }
 .rail-dots a::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--rule); transition: transform 200ms, background 200ms; }
 .rail-dots a:hover::before { background: var(--ink-2); }
 .rail-dots a[aria-current="true"]::before { background: var(--accent); transform: scale(1.6); }
-.rail-note { color: var(--ink-2); white-space: nowrap; min-width: 12ch; text-align: right; font-variant-numeric: tabular-nums; }
+.rail-note { margin-left: auto; color: var(--ink-2); white-space: nowrap; min-width: 12ch; text-align: right; font-variant-numeric: tabular-nums; }
 .rail-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
 
 /* ---------------------------------------------------------------- cold open */
@@ -130,6 +132,9 @@ main { display: block; position: relative; z-index: 1; }
 }
 .scrolly.timed .step .timestamp { margin-bottom: 0; }
 .scrolly.timed .step { transition: none; will-change: opacity, transform; }  /* faded every frame by js/scroll.js */
+/* A card the chart pauses on sticks inside a taller track instead of being moved by script. */
+.scrolly.timed .hold-track { position: absolute; left: max(24px, calc(50% - var(--page) / 2)); width: min(20rem, 100% - 48px); }
+.scrolly.timed .hold-track > .step { position: sticky; left: auto; right: auto; width: auto; }
 
 /* ---------------------------------------------------------------- moment */
 .moment { padding: 24vh 0; }
@@ -175,6 +180,7 @@ main { display: block; position: relative; z-index: 1; }
   .night-dock .chart-sub { display: none; }
   .scrolly.timed .steps { margin-top: 0; }
   .scrolly.timed .step { left: 12px; right: 12px; width: auto; }
+  .scrolly.timed .hold-track { left: 12px; right: 12px; width: auto; }
   .scrolly.timed .step[data-hold] p:not(.timestamp) { font-size: 14.5px; line-height: 1.45; }
   .reach-label { display: none; }      /* the same distance is in the readout at the top */
 }

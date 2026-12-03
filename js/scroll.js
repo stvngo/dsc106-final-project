@@ -33,6 +33,7 @@ function layout() {
     for (const card of sc.querySelectorAll(".step[data-p]")) {
       const at = narrow ? vh - card.offsetHeight - 16 : vh * 0.5 - card.offsetHeight / 2;
       card.style.top = `${+card.dataset.p * run + at}px`;
+      card._hold = (+card.dataset.hold || 0) * run;      // scroll distance this card stays put for
     }
   }
 
@@ -118,22 +119,24 @@ function updateSteps(vh) {
 }
 
 /* Cards of a timed scrolly fade in as they reach their reading position and fade out as they
-   leave it, so only one moment of the story is in focus at a time. */
+   leave it, so only one moment of the story is in focus at a time. A card with data-hold (the
+   chart pauses there) stays at its reading position for the length of the pause. */
 function fadeTimedCards(vh) {
   const narrow = window.matchMedia("(max-width: 880px)").matches;
   for (const card of timedCards) {
     const r = card.getBoundingClientRect();
-    let o = 0;
-    if (r.bottom > 0 && r.top < vh) {
-      const anchor = narrow ? vh - r.height / 2 - 16 : vh / 2;
-      const d = Math.abs((r.top + r.bottom) / 2 - anchor) / (vh / 2);
-      o = clamp(1 - (d - 0.28) / 0.42);
-    }
-    o = Math.round(o * 50) / 50;
-    if (card._o === o) continue;
+    const mid = (r.top + r.bottom) / 2 - (card._ty || 0);      // where the card would be if it only scrolled
+    const anchor = narrow ? vh - r.height / 2 - 16 : vh / 2;
+    const half = (card._hold || 0) / 2;
+    const pin = clamp(mid - anchor, -half, half);
+    const d = Math.abs(mid - anchor - pin) / (vh / 2);
+    const o = Math.round(clamp(1 - (d - 0.28) / 0.42) * 50) / 50;
+    const ty = -pin + (reducedMotion() ? 0 : (1 - o) * 14);
+    if (card._o === o && card._ty === ty) continue;
     card._o = o;
+    card._ty = ty;
     card.style.opacity = o;
-    card.style.transform = reducedMotion() ? "" : `translateY(${((1 - o) * 14).toFixed(1)}px)`;
+    card.style.transform = ty ? `translateY(${ty.toFixed(1)}px)` : "";
     card.style.visibility = o === 0 ? "hidden" : "";
   }
 }

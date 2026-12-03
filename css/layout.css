@@ -59,7 +59,9 @@ h1 { font: 400 clamp(56px, 11vw, 132px)/0.94 var(--display); letter-spacing: -0.
 @keyframes cue { 0%, 100% { transform: scaleY(0.3); opacity: 0.4; } 50% { transform: scaleY(1); opacity: 1; } }
 
 /* ---------------------------------------------------------------- chapters */
-main { display: block; }
+main { display: block; position: relative; z-index: 1; }
+/* Wind streaks (js/wind.js) sit behind the page content. */
+.wind { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .chapter { padding: 22vh 0; }
 .chapter > * + * { margin-top: 20vh; }
 .chapter-head, .feature, .takeaways, .notes, .scrolly, .moment-text { width: min(var(--page), 100% - 48px); margin-inline: auto; }
@@ -106,7 +108,7 @@ main { display: block; }
 .step h2 { font: 400 clamp(30px, 3.4vw, 44px)/1.06 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
 
 /* Timed scrolly: the map fills the screen and the cards float over it at their moment in time. */
-.scrolly.timed { width: 100%; display: block; height: 1000vh; }
+.scrolly.timed { width: 100%; display: block; height: 1135vh; }
 .scrolly.timed .stage { display: block; padding: 0; width: 100%; }
 .night-stage { position: absolute; inset: 0; margin: 0; }
 .night-map { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 93%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 93%, transparent); }
@@ -168,11 +170,13 @@ main { display: block; }
   .scrolly.timed .stage { padding: 0; }
   /* Clock and power strip stack at the top; the fires sit between them and the text cards. */
   .night-hud, .night-dock { left: 10px; right: 10px; width: auto; }
-  .night-hud { top: calc(var(--rail-h) + 6px); padding: 10px 12px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; }
+  .night-hud { top: calc(var(--rail-h) + 6px); min-height: var(--hud-h, 0); box-sizing: border-box; padding: 10px 12px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 0; }
   .night-dock { bottom: auto; top: calc(var(--rail-h) + 6px + var(--hud-h, 70px)); padding: 4px 10px 8px; border-top-left-radius: 0; border-top-right-radius: 0; border-top: 0; }
   .night-dock .chart-sub { display: none; }
   .scrolly.timed .steps { margin-top: 0; }
   .scrolly.timed .step { left: 12px; right: 12px; width: auto; }
+  .scrolly.timed .step[data-hold] p:not(.timestamp) { font-size: 14.5px; line-height: 1.45; }
+  .reach-label { display: none; }      /* the same distance is in the readout at the top */
 }
 
 /* ---------------------------------------------------------------- photographs */

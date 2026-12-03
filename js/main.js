@@ -6,28 +6,24 @@
 import { FACTS } from "./facts.js";
 import { initScroll, relayout } from "./scroll.js";
 import { sky } from "./sky.js";
+import { initWind } from "./wind.js";
 import { fmtInt, fmtWhen, parseTime } from "./util.js";
 import * as cold from "./charts/cold.js";
-import * as day1 from "./charts/day1.js";
 import * as detection from "./charts/detection.js";
-import * as energy from "./charts/energy.js";
-import * as first48 from "./charts/first48.js";
 import * as gigawatt from "./charts/gigawatt.js";
 import * as globe from "./charts/globe.js";
-import * as growth from "./charts/growth.js";
 import * as burst from "./charts/burst.js";
 import * as heartbeats from "./charts/heartbeats.js";
 import * as homes from "./charts/homes.js";
 import * as hours from "./charts/hours.js";
 import * as night from "./charts/night.js";
-import * as overview from "./charts/overview.js";
 import * as pixel from "./charts/pixel.js";
 import * as swap from "./charts/swap.js";
 import * as usmap from "./charts/usmap.js";
 import * as yearclock from "./charts/yearclock.js";
 
 const d3 = window.d3;
-const CHARTS = { burst, cold, day1, detection, energy, first48, gigawatt, globe, growth, heartbeats, homes, hours, night, overview, pixel, swap, usmap, yearclock };
+const CHARTS = { burst, cold, detection, gigawatt, globe, heartbeats, homes, hours, night, pixel, swap, usmap, yearclock };
 /* Which extra data file a chart needs, if any. */
 const NEEDS = { yearclock: "us", usmap: "us", heartbeats: "library", burst: "library" };
 
@@ -144,6 +140,7 @@ async function init() {
   if (library) build(ctx, "library");
   initScroll(registry);
   revealOnEnter();
+  initWind(document.getElementById("c3"));
   relayout();
 }
 

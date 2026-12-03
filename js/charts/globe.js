@@ -10,9 +10,9 @@ const LAND_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json"
 
 const CAPTIONS = {
   orbit: "The Earth from GOES-18’s position over the equator at 137.2°W.",
-  scan: "The continental United States, scanned every 5 minutes. Outlined: the lower 48 states, the subject of the next chapter.",
+  scan: "The continental United States, scanned every 5 minutes.",
   zoom: "Zooming in to the Los Angeles coast.",
-  pixels: "Each tile is one GOES-18 pixel flagged as fire at least twice within two hours, January 7 to 31, 2025, at true size. Blue: Palisades. Orange: Eaton. Green: Hughes. Grey: six smaller fires.",
+  pixels: "Each tile is one pixel that saw fire, January 7 to 31, 2025. Blue: Palisades. Orange: Eaton. Green: Hughes. Grey: six smaller fires.",
 };
 
 export function create(root, { data, states, context }) {

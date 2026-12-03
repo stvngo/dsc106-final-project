@@ -1,6 +1,6 @@
 /* Small multiples: four days of fire power for each fire in a group, nights shaded.
    Hovering one panel marks the same clock time in all of them. */
-import { MIN, fmtClock, fmtDay, nightRects, parseTime, part, tooltip, width } from "../util.js";
+import { MIN, fmtClock, fmtDay, nightRects, parseTime, part, tooltip, width, yTitle } from "../util.js";
 
 const d3 = window.d3;
 const COLOR = { palisades: "var(--palisades)", eaton: "var(--eaton)" };
@@ -12,8 +12,7 @@ export function create(root, { library }) {
     .sort((a, b) => a.year - b.year || a.name.localeCompare(b.name));
   const step = library.stepMin * MIN;
   const n = fires[0].gw.length;
-  const sats = [...new Set(fires.map((f) => f.satellite))].join(" and ");
-  part(root, "sub").textContent = `Fire radiative power in gigawatts, 30-minute averages of 5-minute scans (${sats}), for ${library.windowHours} hours from local midnight. Each panel is scaled to its own peak. Shaded: sun below the horizon at the fire.`;
+  part(root, "sub").textContent = "Fire power in gigawatts. Each panel is scaled to its own peak. Shaded: night.";
 
   function render() {
     const W = width(el);
@@ -21,7 +20,7 @@ export function create(root, { library }) {
     const gap = 20;
     const pw = (W - gap * (cols - 1)) / cols;
     const ph = 150;
-    const m = { top: 30, right: 10, bottom: 22, left: 30 };
+    const m = { top: 30, right: 10, bottom: 22, left: 46 };
     const rows = Math.ceil(fires.length / cols);
     const H = rows * ph + (rows - 1) * 14;
     d3.select(el).selectAll("*").remove();
@@ -41,6 +40,7 @@ export function create(root, { library }) {
         .call(d3.axisBottom(x).ticks(d3.utcDay.every(1)).tickFormat(fmtDay).tickSize(0).tickPadding(6))
         .selectAll("text").attr("text-anchor", "start").filter((d) => x(d) > iw - 30).remove();
       g.append("g").attr("class", "axis y bare").call(d3.axisLeft(y).tickValues([0, f.peakGW]).tickFormat((v) => (v ? v.toFixed(v < 10 ? 1 : 0) : "0")).tickSize(0).tickPadding(4));
+      yTitle(g, "Fire power (GW)", m.left, ih, "label small");
       const t = (i) => new Date(+t0 + (i + 0.5) * step);
       const color = "var(--ink)";
       g.append("path").datum(f.gw).style("fill", color).style("fill-opacity", 0.12)

@@ -123,15 +123,6 @@ export function legend(box, items) {
   }
 }
 
-export function hourTicks(axis) {
-  // Hour labels, with the date under each midnight.
-  axis.selectAll(".tick text").each(function (t) {
-    const text = d3.select(this).text(null);
-    text.append("tspan").attr("x", 0).attr("dy", "0.71em").text(fmtHour(t.getUTCHours()));
-    if (t.getUTCHours() === 0) text.append("tspan").attr("x", 0).attr("dy", "1.2em").text(fmtDay(t));
-  });
-}
-
 export function nightRects(g, spans, x, h) {
   const [r0, r1] = x.range();
   g.selectAll("rect.night").data(spans).join("rect").attr("class", "night")
@@ -141,4 +132,10 @@ export function nightRects(g, spans, x, h) {
 }
 
 /* Finds the parts of a chart card by their data-part attribute. */
+/* Title of a vertical axis, turned to read upwards. g is the plot group, left its left margin and
+   h its height. */
+export function yTitle(g, text, left, h, cls = "label") {
+  return g.append("text").attr("class", `${cls} y-title`).attr("text-anchor", "middle")
+    .attr("transform", `translate(${11 - left},${h / 2}) rotate(-90)`).text(text);
+}
 export const part = (root, name) => root.querySelector(`[data-part="${name}"]`);

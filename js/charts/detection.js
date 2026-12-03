@@ -1,5 +1,5 @@
 /* Minutes from each fire's reported start to its first satellite detection. */
-import { MAIN, MIN, fireColor, fmtClock, fmtDay, fmtWhen, parseTime, part, svgFor, tooltip, width } from "../util.js";
+import { MAIN, MIN, fireColor, fmtClock, fmtDay, fmtWhen, parseTime, part, svgFor, tooltip, width, yTitle } from "../util.js";
 
 const d3 = window.d3;
 
@@ -11,7 +11,7 @@ export function create(root, { data }) {
       .map((f) => ({ ...f, a: parseTime(f.reported[0]), b: parseTime(f.reported[1]) }))
       .sort((p, q) => p.a - q.a);
     const W = width(el);
-    const m = { top: 8, right: 56, bottom: 40, left: W < 480 ? 92 : 130 };
+    const m = { top: 8, right: 56, bottom: 40, left: W < 480 ? 112 : 152 };
     const rowH = 34;
     const ih = rows.length * rowH;
     const H = m.top + m.bottom + ih;
@@ -24,6 +24,7 @@ export function create(root, { data }) {
     g.append("g").attr("class", "axis x").attr("transform", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(W < 480 ? 4 : 8));
     g.append("text").attr("class", "label").attr("x", iw / 2).attr("y", ih + 34).attr("text-anchor", "middle")
       .text("Minutes after the earliest reported start");
+    yTitle(g, "Fire (date reported)", m.left, ih);
     g.append("line").attr("class", "annot").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 0).attr("y2", ih);
 
     const row = g.selectAll("g.row").data(rows).join("g").attr("class", "row")

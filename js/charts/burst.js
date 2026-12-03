@@ -1,7 +1,7 @@
 /* Two kinds of fire. x: the clock time of each fire's peak. y: the share of its four days'
    energy that came out in its busiest 24 hours. Hovering a fire draws its four days below.
    The chart is pinned in a scrolly; each text card calls step() to change what it emphasises. */
-import { MIN, clamp, fmtClock, fmtDay, fmtHour, legend, nightRects, parseTime, part, reducedMotion, svgFor, tooltip, width } from "../util.js";
+import { MIN, clamp, fmtClock, fmtDay, fmtHour, legend, nightRects, parseTime, part, reducedMotion, svgFor, tooltip, width, yTitle } from "../util.js";
 
 const d3 = window.d3;
 const color = (f) => (f.id === "palisades" || f.id === "eaton" ? `var(--${f.id})` : f.group === "wind" ? "var(--accent)" : "var(--other)");
@@ -35,7 +35,7 @@ export function create(root, { library }) {
     caldor: { alpha: (f) => (f.id === "caldor" ? 1 : f.group === "wind" ? 0.45 : 0.12), example: "caldor" },
   };
 
-  part(root, "sub").textContent = `Each circle is one fire over ${library.windowHours} hours. Across: local clock time of its highest half hour. Up: energy radiated in its busiest 24 hours as a share of all four days; 25% would mean spread evenly. Circle area: peak power.`;
+  part(root, "sub").textContent = "Each circle is one fire. Across: the hour it peaked. Up: share of its four days’ energy released in its busiest 24 hours. Circle area: peak power.";
   const summerText = document.querySelector('[data-part-for="burst-summer"]');
   if (summerText) summerText.textContent = sentence(`The ${summer.length} summer fires all peaked between ${clock(summerHours[0])} and ${clock(summerHours[1])}`);
   const windText = document.querySelector('[data-part-for="burst-wind"]');
@@ -48,7 +48,7 @@ export function create(root, { library }) {
     const f = picked;
     const W = width(detail);
     const H = 118;
-    const m = { top: 26, right: 12, bottom: 20, left: 32 };
+    const m = { top: 26, right: 12, bottom: 20, left: 48 };
     const iw = W - m.left - m.right;
     const ih = H - m.top - m.bottom;
     const g = svgFor(detail, W, H).append("g").attr("transform", `translate(${m.left},${m.top})`);
@@ -60,6 +60,7 @@ export function create(root, { library }) {
     g.append("g").attr("class", "axis x bare").attr("transform", `translate(0,${ih})`)
       .call(d3.axisBottom(x).ticks(d3.utcDay.every(1)).tickFormat(fmtDay).tickSize(0).tickPadding(5)).selectAll("text").attr("text-anchor", "start").filter((d) => x(d) > iw - 30).remove();
     g.append("g").attr("class", "axis y bare").call(d3.axisLeft(y).tickValues([0, f.peakGW]).tickFormat((v) => (v ? `${v}` : "0")).tickSize(0).tickPadding(4));
+    yTitle(g, "Power (GW)", m.left, ih, "label small");
     const t = (i) => new Date(+t0 + (i + 0.5) * step);
     g.append("path").datum(f.gw).style("fill", color(f)).style("fill-opacity", 0.25).style("stroke", color(f)).attr("stroke-width", 1.5)
       .attr("d", d3.area().defined((v) => v != null).x((_, i) => x(t(i))).y0(ih).y1((v) => y(v)));
@@ -86,7 +87,7 @@ export function create(root, { library }) {
     const W = width(el);
     // The chart is pinned with its title and the four-day chart: leave room for them on screen.
     const H = Math.round(clamp(W * 0.5, 240, Math.min(400, window.innerHeight - 430)));
-    const m = { top: 16, right: 20, bottom: 44, left: 48 };
+    const m = { top: 16, right: 20, bottom: 44, left: 64 };
     const iw = W - m.left - m.right;
     const ih = H - m.top - m.bottom;
     const g = svgFor(el, W, H).append("g").attr("transform", `translate(${m.left},${m.top})`);
@@ -97,6 +98,7 @@ export function create(root, { library }) {
     g.append("g").attr("class", "axis x").attr("transform", `translate(0,${ih})`)
       .call(d3.axisBottom(x).tickValues(d3.range(0, 25, W < 520 ? 6 : 3)).tickFormat((h) => fmtHour(h % 24)));
     g.append("text").attr("class", "label").attr("x", iw / 2).attr("y", ih + 36).attr("text-anchor", "middle").text("Clock time of the fire’s peak");
+    yTitle(g, ih > 250 ? "Share of four days’ energy in the busiest 24 hours" : "Energy in the busiest 24 hours", m.left, ih);
     g.append("text").attr("class", "label small").attr("x", 6).attr("y", ih - 6).text("25%: spread evenly over four days");
 
     // Bands for the summer and wind-driven cards, drawn under the circles.

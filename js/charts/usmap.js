@@ -37,8 +37,7 @@ export function create(root, { us, states, sky }) {
   let player = null;
   let S = null;
 
-  part(root, "sub").textContent = `Fire radiative energy in each ${size}° cell, from GOES-East scans every 30 minutes over the lower 48 states, ${us.meta.year}. ` +
-    `Pixels seen only once within two hours are dropped. Dot area and colour both grow with energy (colour on a square-root scale); one scale for the year view, another shared by all twelve months.`;
+  part(root, "sub").textContent = `Fire energy across the lower 48 states, ${us.meta.year}. Bigger, brighter dots mean more energy.`;
 
   const box = d3.select(part(root, "months"));
   const buttons = box.selectAll("button").data(["all", ...d3.range(12)]).join("button").attr("type", "button")

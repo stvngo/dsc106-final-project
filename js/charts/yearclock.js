@@ -1,5 +1,5 @@
 /* A year of fire across the lower 48 states: one column per day of 2025, one row per hour of the day. */
-import { clamp, ease, fmtHour, part, reducedMotion, tooltip, width } from "../util.js";
+import { clamp, ease, fmtHour, part, reducedMotion, tooltip, width, yTitle } from "../util.js";
 
 const d3 = window.d3;
 const fmtDate = d3.utcFormat("%b %-d");
@@ -26,7 +26,7 @@ export function create(root, { us: west, sky }) {
   let S = null;
 
   const m = west.meta;
-  part(root, "sub").textContent = `Mean fire radiative power in each hour, summed over the lower 48 states. GOES-East, one scan every 30 minutes, ${m.year} (${d3.format(",")(m.scans)} scans). Each pixel is placed at its own local solar time. Colour on a square-root scale.`;
+  part(root, "sub").textContent = `Fire power across the lower 48 states, ${m.year}, by local solar time.`;
   const stops = d3.range(0, 1.01, 0.1).map((t) => `${sky.ramp(Math.sqrt(t))} ${t * 100}%`);
   const lg = d3.select(part(root, "legend"));
   const drawLegend = () => {
@@ -51,7 +51,7 @@ export function create(root, { us: west, sky }) {
   function build() {
     const W = width(el);
     const H = Math.round(clamp(W * 0.44, 230, window.innerHeight - 320));
-    const mg = { top: 8, right: 8, bottom: 24, left: 46 };
+    const mg = { top: 8, right: 8, bottom: 24, left: 64 };
     const dpr = window.devicePixelRatio || 1;
     el.replaceChildren();
     el.style.position = "relative";
@@ -66,6 +66,7 @@ export function create(root, { us: west, sky }) {
     const ih = H - mg.top - mg.bottom;
     const y = d3.scaleLinear().domain([0, 24]).range([0, ih]);
     g.append("g").attr("class", "axis y bare").call(d3.axisLeft(y).tickValues([0, 6, 12, 18, 24]).tickFormat((h) => (h === 12 ? "noon" : fmtHour(h % 24))));
+    yTitle(g, "Hour of day (solar time)", mg.left, ih);
     S = { W, H, mg, iw, ih, y, dpr, ctx: canvas.getContext("2d"), xAxis: g.append("g").attr("class", "axis x bare").attr("transform", `translate(0,${ih})`), marks: g.append("g") };
     g.append("rect").attr("class", "hit").attr("width", iw).attr("height", ih)
       .on("pointermove", (event) => {

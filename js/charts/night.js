@@ -1,6 +1,6 @@
 /* The night, scrubbed. Scroll position is the clock: 9:30 a.m. January 7 to 10:30 a.m. January 8.
    A map of the burning pixels and a linked power strip share that clock, and so does the sky. */
-import { HOUR, MIN, clamp, fitProjection, fmtClock, fmtDay, fmtInt, fmtWhen, geomBounds, nightRects, parseTime, part, pixelPath, planarPath, reducedMotion, svgFor, tooltip, width } from "../util.js";
+import { HOUR, MIN, clamp, fitProjection, fmtClock, fmtDay, fmtInt, fmtWhen, geomBounds, nightRects, parseTime, part, pixelPath, planarPath, reducedMotion, svgFor, tooltip, width, yTitle } from "../util.js";
 import { setRailNote } from "../scroll.js";
 import { laBase } from "../basemap.js";
 
@@ -17,7 +17,41 @@ const SKY = [
   ["2025-01-07T09:30", "day"], ["2025-01-07T15:10", "day"], ["2025-01-07T16:20", "golden"], ["2025-01-07T17:15", "dusk"],
   ["2025-01-07T18:40", "night"], ["2025-01-08T06:10", "night"], ["2025-01-08T07:20", "ash"], ["2025-01-08T10:30", "ash"],
 ];
-const pOf = (t) => (t - T0) / (T1 - T0);
+/* Pauses: the clock stops at these moments while the scroll carries on, and the power strip
+   explains what is on screen. Each entry is a time and the share of the scroll it takes. */
+const HOLDS = [["2025-01-07T23:30", 0.065], ["2025-01-08T10:30", 0.065]].map(([time, w]) => ({ tau: (parseTime(time) - T0) / (T1 - T0), w }));
+const MOVING = 1 - HOLDS.reduce((sum, h) => sum + h.w, 0);
+HOLDS.reduce((before, h) => { h.p0 = h.tau * MOVING + before; return before + h.w; }, 0);
+const USUAL_PEAK = parseTime("2025-01-07T15:30");   // middle of the 3 p.m. hour, the summer peak
+const PEAK = parseTime("2025-01-07T23:30");         // middle of the 11 p.m. hour
+const DAY = parseTime("2025-01-08T10:30");          // 24 hours after the first report of Palisades
+
+/* Scroll position (0 to 1) of a clock time. A time that is paused on maps to the middle of its pause. */
+function pOf(t) {
+  const tau = (t - T0) / (T1 - T0);
+  let p = tau * MOVING;
+  for (const h of HOLDS) {
+    if (Math.abs(tau - h.tau) < 1e-9) return h.p0 + h.w / 2;
+    if (tau > h.tau) p += h.w;
+  }
+  return p;
+}
+/* Clock time at a scroll position. */
+function tOf(p) {
+  let before = 0;
+  for (const h of HOLDS) {
+    if (p < h.p0) break;
+    if (p <= h.p0 + h.w) return new Date(+T0 + h.tau * (T1 - T0));
+    before += h.w;
+  }
+  return new Date(+T0 + clamp((p - before) / MOVING) * (T1 - T0));
+}
+/* How strongly pause i shows its notes at scroll position p: 1 inside it, fading over a short run either side. */
+function holdShown(i, p) {
+  const h = HOLDS[i];
+  const d = Math.max(h.p0 - p, p - (h.p0 + h.w), 0);
+  return reducedMotion() ? +(d === 0) : clamp(1 - d / 0.012);
+}
 const LINK_KM = 6;      // as in the static spread figure: a pixel joins once it is this close to the connected area
 
 /* Great-circle distance in km between two [lon, lat] points. */
@@ -38,7 +72,13 @@ export function create(root, { data, NAME, context, sky }) {
   let D = null;      // drawing state built by build()
 
   // Text cards carry a time; the scroll engine places them from data-p.
-  for (const card of section.querySelectorAll(".step[data-time]")) card.dataset.p = pOf(parseTime(card.dataset.time)).toFixed(4);
+  // A card whose time is a pause stays on screen for the length of that pause.
+  for (const card of section.querySelectorAll(".step[data-time]")) {
+    const t = parseTime(card.dataset.time);
+    const hold = HOLDS.find((h) => Math.abs((t - T0) / (T1 - T0) - h.tau) < 1e-9);
+    card.dataset.p = pOf(t).toFixed(4);
+    if (hold) card.dataset.hold = hold.w;
+  }
 
   // Per fire: frames as maps, and the first step at which each pixel burns.
   const G = Object.fromEntries(FIRES.map((f) => {
@@ -98,6 +138,16 @@ export function create(root, { data, NAME, context, sky }) {
   }
 
   /* Fire power in GW at time t, interpolated on the half-hourly series. */
+  /* Share of a fire's whole-life energy released by time t (hourly cumulative, interpolated). */
+  function shareAt(f, t) {
+    const c = data.daily[f].cum;
+    const h = (t - parseTime(data.daily[f].start)) / HOUR;
+    if (h <= 0) return null;
+    const k = Math.min(Math.floor(h), c.length - 1);
+    const a = k === 0 ? 0 : c[k - 1];
+    return a + (c[k] - a) * clamp(h - k);
+  }
+
   function gwAt(f, t) {
     const k = (t - f48Start) / (F48.stepMin * MIN) - 0.5;
     const k0 = clamp(Math.floor(k), 0, F48[f].length - 1);
@@ -112,7 +162,7 @@ export function create(root, { data, NAME, context, sky }) {
     // Power strip: the same clock on the x axis.
     const SW = width(elStrip);
     const SH = narrow ? 76 : 104;
-    const m = { top: 8, right: 10, bottom: 24, left: 30 };
+    const m = { top: 8, right: 10, bottom: 24, left: 44 };
     const iw = SW - m.left - m.right;
     const ih = SH - m.top - m.bottom;
     const ssvg = svgFor(elStrip, SW, SH);
@@ -121,7 +171,7 @@ export function create(root, { data, NAME, context, sky }) {
     const y = d3.scaleLinear().domain([0, 28]).range([ih, 0]);
     nightRects(g, F48.nights, x, ih);
     g.append("g").attr("class", "axis y").call(d3.axisLeft(y).tickValues([0, 10, 20]).tickSize(3));
-    g.append("text").attr("class", "label small").attr("x", -m.left).attr("y", 2).text("GW");
+    yTitle(g, narrow ? "GW" : "Power (GW)", m.left, ih, "label small");
     const xa = g.append("g").attr("class", "axis x").attr("transform", `translate(0,${ih})`)
       .call(d3.axisBottom(x).ticks(d3.utcHour.every(narrow ? 6 : 3)).tickFormat((t) => (t.getUTCHours() === 0 ? fmtDay(t) : fmtClock(t))).tickSizeOuter(0));
     xa.selectAll("text").attr("dy", "0.9em");
@@ -135,6 +185,21 @@ export function create(root, { data, NAME, context, sky }) {
       g.append("path").datum(F48[f]).attr("d", line).style("fill", "none").style("stroke", `var(--${f})`).attr("stroke-width", 2.2).attr("clip-path", `url(#${clipId})`);
       dots[f] = g.append("circle").attr("r", 4.5).style("fill", `var(--${f})`).style("stroke", "var(--surface)").attr("stroke-width", 2);
     }
+    // Last pause: everything Palisades radiated in its first 24 hours, as the area under its line.
+    const day = g.append("g").attr("class", "strip-note").style("opacity", 0);
+    const area = d3.area().x((_, i) => x(times[i])).y0(ih).y1((v) => y(v)).defined((_, i) => times[i] >= reported - 30 * MIN && times[i] <= +DAY + 15 * MIN);
+    day.append("path").datum(F48.palisades).attr("d", area).style("fill", "var(--palisades)").style("opacity", 0.3);
+    day.append("text").attr("class", "label small halo strong").attr("x", narrow ? iw / 2 : x(USUAL_PEAK)).attr("y", y(25.5)).attr("text-anchor", "middle")
+      .text(`${Math.round(shareAt("palisades", DAY))}% of ${narrow ? "Palisades’ lifetime energy" : "all the energy Palisades ever released"}`);
+    // First pause: the peak against the hour a fire usually peaks.
+    const peak = g.append("g").attr("class", "strip-note").style("opacity", 0);
+    const xu = x(USUAL_PEAK);
+    const xp = x(PEAK);
+    const yb = y(27);
+    peak.append("path").attr("class", "annot").attr("d", `M${xu},${ih}V${yb}H${xp}V${y(gwAt("palisades", PEAK)) - 7}`).style("fill", "none");
+    peak.append("text").attr("class", "label small halo").attr("x", xu + 5).attr("y", yb + 12).text(narrow ? "usual peak" : "usual peak, 3 p.m.");
+    peak.append("text").attr("class", "label small halo").attr("x", (xu + xp) / 2).attr("y", yb - 4).attr("text-anchor", "middle").text("8 hours later");
+    peak.append("text").attr("class", "label small halo strong").attr("x", xp + 7).attr("y", y(gwAt("palisades", PEAK)) + 2).text("24 GW");
     const marker = g.append("line").attr("class", "marker").attr("y1", -4).attr("y2", ih);
 
     const readouts = d3.select(part(root, "readouts"));
@@ -147,11 +212,14 @@ export function create(root, { data, NAME, context, sky }) {
       lab.append("i").attr("class", "swatch").style("background", `var(--${f})`);
       lab.append("span").text(`${NAME[f]}, GW`);
       out[`${f}-reach`] = r.append("span").attr("class", "reach");
+      out[`${f}-share`] = r.append("span").attr("class", "reach").text("0% of its energy");
     }
 
     // The clock and readouts need their text before the free area is measured.
-    if (!part(root, "clock").textContent) { part(root, "clock").textContent = "10:30 a.m."; part(root, "clock-sub").textContent = "Jan 7"; }
-    for (const f of FIRES) out[f].text("–");
+    // The longest line the clock ever shows, so the panel is measured at its tallest; draw() rewrites it.
+    if (!part(root, "clock").textContent) part(root, "clock").textContent = "10:30 a.m.";
+    part(root, "clock-sub").textContent = "Jan 7 · 13.0 h after the first report · night";
+    for (const f of FIRES) { out[f].text("–"); out[`${f}-reach`].text("not started"); }
 
     // The map fills the screen. The fires are fitted into the part of it that the clock,
     // the power strip and the text cards leave free.
@@ -220,14 +288,14 @@ export function create(root, { data, NAME, context, sky }) {
     key.append("text").attr("class", "map-key map-label").attr("x", 28).attr("text-anchor", "end").text("Less");
     key.append("text").attr("class", "map-key map-label").attr("x", 100).text("more MW");
 
-    D = { pix: pix.nodes(), glow: glow.nodes(), keyStops, x, y, clip, marker, dots, out, rings, t: T0, last: null };
+    D = { pix: pix.nodes(), glow: glow.nodes(), keyStops, x, y, clip, marker, dots, out, rings, notes: [peak, day], t: T0, last: null };
     recolor();
     draw();
   }
 
   function draw() {
     if (!D) return;
-    let t = new Date(+T0 + p * (T1 - T0));
+    let t = tOf(p);
     if (reducedMotion()) t = new Date(Math.round(t / (30 * MIN)) * 30 * MIN);
     D.t = t;
 
@@ -255,6 +323,8 @@ export function create(root, { data, NAME, context, sky }) {
       const r = reachAt(f, t);
       const R = D.rings[f];
       D.out[`${f}-reach`].text(r == null ? "not started" : `reach ${r.toFixed(1)} km`);
+      const share = shareAt(f, t);
+      D.out[`${f}-share`].text(share == null ? "" : `${Math.round(share)}% of its energy`);
       R.ring.style("display", r == null ? "none" : null);
       if (r != null) {
         const rad = r * R.pxPerKm;
@@ -262,6 +332,11 @@ export function create(root, { data, NAME, context, sky }) {
         R.label.attr("x", rad * 0.71 + 4).attr("y", -rad * 0.71 - 4).text(r > 0.5 ? `${r.toFixed(1)} km` : "");
       }
     }
+
+    D.notes.forEach((note, i) => {
+      const o = holdShown(i, p);
+      if (note._o !== o) { note._o = o; note.style("opacity", o); }
+    });
 
     // The satellite scans every 5 minutes: the clock ticks in those steps.
     const shown = new Date(Math.floor(t / (5 * MIN)) * 5 * MIN);

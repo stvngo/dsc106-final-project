@@ -78,11 +78,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .guess-line.done { stroke-dasharray: 5 4; stroke-width: 2; }
 .prompt { font: 400 17px var(--font); fill: var(--ink-2); pointer-events: none; }
 
-/* ---------------------------------------------------------------- player */
-.player { display: flex; align-items: center; gap: 12px; }
-.player input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
-/* Fixed width, so the slider does not resize as the label text changes. */
-.player output { font: 12px var(--mono); color: var(--ink-2); flex: none; width: 37ch; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* ---------------------------------------------------------------- play button */
 .play {
   width: 36px; height: 36px; flex: none; border-radius: 50%;
   border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
@@ -92,7 +88,6 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .play .icon-pause { display: none; }
 .play[aria-pressed="true"] .icon-play { display: none; }
 .play[aria-pressed="true"] .icon-pause { display: inline; }
-.chart.strip { cursor: pointer; }
 
 /* ---------------------------------------------------------------- the night */
 .stage-card { gap: 10px; }
@@ -133,8 +128,6 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .load-error { padding: 16px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); margin: 24px auto; max-width: 40rem; }
 
 @media (max-width: 880px) {
-  .player { flex-wrap: wrap; }
-  .player output { width: 100%; text-align: left; font-size: 11px; }
   .readout b { font-size: 17px; }
 }
 
@@ -195,6 +188,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .reach-ring { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 3; opacity: 0.75; pointer-events: none; }
 .reach-origin { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; pointer-events: none; }
 .reach-label { font: 500 12px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.strip-note { pointer-events: none; }
+.strip-note .strong { fill: var(--ink); font-weight: 600; }
 .readout .reach { font: 500 11px/1.2 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ---------------------------------------------------------------- two kinds of fire */

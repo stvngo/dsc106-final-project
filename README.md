@@ -24,13 +24,10 @@ build step. D3 v7 and topojson-client load from a CDN.
 | Cold open | 11 p.m., January 7: 24 GW in the middle of the night | Map of the pixels burning at that moment |
 | 1. The watcher | What the satellite is, what a pixel and a gigawatt are | Globe that zooms to Los Angeles as you scroll; one pixel with its average number of destroyed buildings; 24 GW as 24 reactor towers |
 | 2. The rule | Fire follows the sun, everywhere in the country | Draw your guess of the daily curve, then reveal; a year of fire over the lower 48 states by day and hour (scroll steps pick out spring, summer, night, then zoom to January); national map you can play month by month, linked to a table of four regions by month and by hour |
-| 3. Why night matters | Summer fires pulse once a day | Small multiples of four summer fires with linked hover |
-| 4. The exception | Wind-driven fires burn in one burst at any hour | Small multiples of five wind-driven fires; scatter of peak hour against share of energy in the busiest 24 hours, hover for each fire's four days |
-| 5. One night in Los Angeles | The first 24 hours of Palisades and Eaton | Detection times; a full-screen relief map and power strip where scrolling is the clock, and the page's colours follow the sun |
+| 3. The exception | Wind-driven fires burn in one burst at any hour | Small multiples of five wind-driven fires; scatter of peak hour against share of energy in the busiest 24 hours, hover for each fire's four days |
+| 4. One night in Los Angeles | The first 24 hours of Palisades and Eaton | Detection times; a full-screen relief map and power strip where scrolling is the clock, and the page's colours follow the sun. The clock pauses twice: at the peak (11 p.m. to midnight) and at the 24-hour mark, where the energy released so far is shaded |
 | What the night took | Buildings and lives lost | One square per destroyed building, revealed by scrolling |
-| 6. Reading the record | Checks on the night | Two-satellite comparison; Los Angeles against the summer curve; replay of each fire |
-| 7. Aftermath | Day one decided it | Cumulative energy; energy per fire and per acre; map of every pixel |
-| 8. What it means | Takeaways and limits | |
+| 5. What it means | Takeaways and limits | |
 
 ## Files
 
@@ -42,6 +39,7 @@ css/components.css            chart cards, controls, chart chrome
 js/main.js                    loads data, builds every chart, starts the scroll engine
 js/scroll.js                  the only scroll listener: steps, progress, rail
 js/sky.js                     sky states and the blend between them
+js/wind.js                    wind streaks behind the chapter on wind-driven fires (decoration)
 js/util.js                    shared helpers (time formats, tooltip, projections, legends)
 js/basemap.js                 background of the Los Angeles maps (relief, freeways, coast)
 js/facts.js                   figures that do not come from the satellite, with sources

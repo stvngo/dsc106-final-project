@@ -22,12 +22,3 @@ export function laBase(svg, proj, W, H, data, context, { roads = true } = {}) {
   g.append("path").datum(data.land).attr("class", "coast").attr("d", path);
   return g;
 }
-
-/* A scale bar in the lower-left corner. */
-export function scaleBar(svg, proj, H, km, lat) {
-  const kmPerDeg = 111.32 * Math.cos((lat * Math.PI) / 180);
-  const len = proj([km / kmPerDeg, lat])[0] - proj([0, lat])[0];
-  const bar = svg.append("g").attr("class", "scalebar").attr("transform", `translate(16,${H - 16})`);
-  bar.append("path").attr("d", `M0,-4V0H${len}V-4`);
-  bar.append("text").attr("class", "label small map-label").attr("x", len / 2).attr("y", -7).attr("text-anchor", "middle").text(`${km} km`);
-}

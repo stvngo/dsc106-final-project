@@ -1,7 +1,7 @@
 /* The 24-hour axis: the page's recurring chart.
    mode "guess":   the reader draws the daily curve, then the summer profile is revealed.
    mode "compare": the summer profile against Palisades + Eaton, during or after the winds. */
-import { clamp, fmtHour, legend, part, reducedMotion, segmented, svgFor, tooltip, width } from "../util.js";
+import { clamp, fmtHour, legend, part, reducedMotion, segmented, svgFor, tooltip, width, yTitle } from "../util.js";
 
 const d3 = window.d3;
 const NIGHT = [19, 20, 21, 22, 23, 0, 1, 2, 3, 4];       // 7 p.m. to 5 a.m., as in the text
@@ -17,7 +17,7 @@ export function create(root, { data }) {
   function render(animate = false) {
     const W = width(el);
     const H = Math.round(Math.min(380, Math.max(250, W * 0.48)));
-    const m = { top: 28, right: 12, bottom: 30, left: 44 };
+    const m = { top: 20, right: 12, bottom: 30, left: 58 };
     const iw = W - m.left - m.right;
     const ih = H - m.top - m.bottom;
     const g = svgFor(el, W, H).append("g").attr("transform", `translate(${m.left},${m.top})`);
@@ -36,7 +36,7 @@ export function create(root, { data }) {
     g.append("g").attr("class", "axis y").call(d3.axisLeft(y).ticks(4).tickFormat((v) => `${v}%`));
     g.append("g").attr("class", "axis x").attr("transform", `translate(0,${ih})`)
       .call(d3.axisBottom(xb).tickValues(d3.range(0, 24, W < 520 ? 6 : 3)).tickFormat(fmtHour));
-    g.append("text").attr("class", "label small").attr("x", 0).attr("y", -12).text("Share of the day’s fire power in each hour");
+    yTitle(g, "Share of the day’s fire power", m.left, ih);
 
     if (state.revealed) {
       g.append("g").selectAll("rect").data(H24.summer).join("rect")

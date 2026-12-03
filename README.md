@@ -1,103 +1,97 @@
 # Fire After Dark
 
-DSC 106 final project. A single scrolling page about how wildfire keeps a daily clock, and how
-wind-driven fires like the January 2025 Palisades Fire break it. Everything is built from GOES
-weather satellite fire scans taken every 5 minutes.
+**Wildfire usually follows the sun. The January 2025 Los Angeles fires did not.**
 
-## View it
+A scrolling data story built from GOES weather satellite fire scans, taken every 5 minutes. It shows
+that wildfire keeps a daily clock, peaking in the afternoon and quieting at night, and how the
+wind-driven Palisades and Eaton fires broke that clock and burned hardest in the middle of the night.
 
-The page loads JSON files and JavaScript modules, so it needs a web server (opening `index.html`
-directly will not work):
+**[Read the story →](https://stvngo.github.io/dsc106-final-project/)**
+
+[![Demo video: Fire After Dark, the night map at 11:30 p.m. on January 7, 2025](img/demo-poster.jpg)](https://stvngo.github.io/dsc106-final-project/img/fire_after_dark_clean.mp4)
+
+<sub>Click the image to play the 2-minute demo.</sub>
+
+Steven Ngo, Aditya Mittal and Leo Wong · DSC 106, UC San Diego
+
+---
+
+## The story
+
+| Chapter | What it shows | How you explore it |
+|---|---|---|
+| **Cold open** | 11 p.m., January 7: Los Angeles is burning at 24 GW in the middle of the night | Map of the pixels burning at that moment |
+| **1. The watcher** | What the satellite is, and what a pixel and a gigawatt mean | A globe that zooms to Los Angeles as you scroll; one pixel filled with the buildings lost inside it; 24 GW as 24 reactor towers |
+| **2. The rule** | Fire follows the sun, all over the country | Draw your guess of the daily curve, then check it; a year of US fire by day and hour; a national map you can play month by month |
+| **3. The exception** | Wind-driven fires burn in a single burst, at any hour | Five wind-driven fires side by side; a scatter of peak hour against how fast each fire spent its energy, with hover details |
+| **4. One night in Los Angeles** | The first 24 hours of Palisades and Eaton | A full-screen map where scrolling moves the clock and the page's colours follow the sun, linked to a power strip |
+| **What the night took** | Buildings and lives lost | One square for every destroyed building, filled in as you scroll, with photographs |
+| **5. What it means** | Takeaways and limits | |
+
+## Run it locally
+
+The page loads JSON and JavaScript modules, so it needs a web server; opening `index.html`
+directly won't work.
 
 ```bash
 python3 -m http.server 8000
-# open http://localhost:8000
+# then open http://localhost:8000
 ```
 
-VS Code Live Server also works. For GitHub Pages, publish from the repository root. There is no
-build step. D3 v7 and topojson-client load from a CDN.
+There is no build step. D3 v7 and topojson-client load from a CDN. GitHub Pages publishes the
+repository root from `main`.
 
-## The story, chapter by chapter
-
-| Chapter | What it shows | Charts and interaction |
-|---|---|---|
-| Cold open | 11 p.m., January 7: 24 GW in the middle of the night | Map of the pixels burning at that moment |
-| 1. The watcher | What the satellite is, what a pixel and a gigawatt are | Globe that zooms to Los Angeles as you scroll; one pixel with its average number of destroyed buildings; 24 GW as 24 reactor towers |
-| 2. The rule | Fire follows the sun, everywhere in the country | Draw your guess of the daily curve, then reveal; a year of fire over the lower 48 states by day and hour (scroll steps pick out spring, summer, night, then zoom to January); national map you can play month by month, linked to a table of four regions by month and by hour |
-| 3. The exception | Wind-driven fires burn in one burst at any hour | Small multiples of five wind-driven fires; scatter of peak hour against share of energy in the busiest 24 hours, hover for each fire's four days |
-| 4. One night in Los Angeles | The first 24 hours of Palisades and Eaton | A full-screen relief map and power strip where scrolling is the clock, and the page's colours follow the sun. The clock pauses twice: at the peak (11 p.m. to midnight) and at the 24-hour mark, where the energy released so far is shaded |
-| What the night took | Buildings and lives lost | One square per destroyed building, revealed by scrolling |
-| 5. What it means | Takeaways and limits | |
-
-## Files
+## How it's built
 
 ```
-index.html                    the page: chapters and text
-css/tokens.css                colour and type tokens (night values; js/sky.js rewrites colours on scroll)
-css/layout.css                chapters, pinned stages, text cards, responsive rules
-css/components.css            chart cards, controls, chart chrome
-js/main.js                    loads data, builds every chart, starts the scroll engine
-js/scroll.js                  the only scroll listener: steps, progress, rail
-js/sky.js                     sky states and the blend between them
-js/wind.js                    wind streaks behind the chapter on wind-driven fires (decoration)
-js/util.js                    shared helpers (time formats, tooltip, projections, legends)
-js/basemap.js                 background of the Los Angeles maps (relief, freeways, coast)
-js/facts.js                   figures that do not come from the satellite, with sources
-js/charts/*.js                one file per chart; each exports create(root, ctx)
-data/la_fires.json            Los Angeles fires (scripts/build_web_data.py)
-data/us_year.json             lower 48 states, 2025 (scripts/build_context_data.py)
-data/fire_library.json        eleven fires, four days each (scripts/build_context_data.py)
-data/states.geojson           outlines of the lower 48 states (scripts/build_basemap.py)
-data/la_context.json          position of the relief image and freeway lines (scripts/build_basemap.py)
-img/                          two photographs and the Los Angeles relief, credited on the page
-scripts/
-  extract_fdc.py              stream GOES fire files from AWS S3 and keep fire pixels
-  build_fires.py              shared processing functions
-  build_web_data.py           Los Angeles detections -> data/la_fires.json
-  fetch_national.sh           downloads a year of GOES-East scans over the lower 48 states into data/raw/
-  fetch_context.sh            downloads the fire library into data/raw/
-  build_basemap.py            relief, freeways and state outlines (background only)
-  build_truecolor.py          GOES-18 true-colour image of the Palisades smoke plume, Jan 7, 3:01 p.m. PST
-  build_context_data.py       data/raw/ -> data/us_year.json and data/fire_library.json
-visualizations/static/        static analysis: data, figure script, 7 PNG figures, summary table
-PROPOSAL.md                   the project proposal
+index.html            the page: every chapter's text and chart containers
+css/                  tokens (colours, type), layout, chart components
+js/main.js            loads the data, builds every chart, starts the scroll engine
+js/scroll.js          the only scroll listener: step changes, progress, the top rail
+js/sky.js             the page's colours, blended between sky states as you scroll
+js/charts/*.js        one module per chart, each exporting create(root, ctx)
+js/facts.js           figures that do not come from the satellite, with sources
+data/                 processed data the page loads
+img/                  photographs (credited on the page), map backgrounds, favicon
+scripts/              data pipeline: GOES download and processing, map backgrounds
+visualizations/static/  the earlier static analysis: figures, data and method notes
 ```
 
-Each chart module returns `{ resize(), step(name), progress(t) }` (all optional). `js/scroll.js`
-calls them; charts never listen to scrolling themselves.
+Each chart returns `{ resize(), step(name), progress(t) }`, all optional. `js/scroll.js` calls
+them; charts never listen to scrolling themselves.
 
-## Rebuild the data
+## Data
+
+- **Fire detections:** NOAA GOES-18, GOES-16 and GOES-19 `ABI-L2-FDCC` (Fire/Hot Spot Characterization),
+  from [NOAA Open Data on AWS](https://registry.opendata.aws/noaa-goes/). The national year uses GOES-East:
+  GOES-16 until April 7, 2025, GOES-19 after.
+- **Fire perimeters and origins:** NIFC WFIGS interagency perimeters and incident locations.
+- **The usual daily cycle:** western US summer fire data from our Project 3 (same satellite product).
+- **Buildings, deaths and wind:** official counts from CAL FIRE and the Los Angeles County Medical
+  Examiner, listed in `js/facts.js` and on the page.
+- **Map backgrounds (not analysed):** Mapzen Terrain Tiles relief, US Census TIGER/Line roads and state
+  outlines, Natural Earth land.
+
+Los Angeles times are Pacific Standard Time; the national charts use local solar time. The method and limits for the Los Angeles data are in
+[visualizations/static/README.md](visualizations/static/README.md).
+
+## Rebuilding the data
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install netCDF4==1.7.4 numpy pandas s3fs shapely matplotlib pillow pyshp
 
-# Los Angeles (commands for the extraction are in visualizations/static/README.md)
+# Los Angeles (the extraction commands are in visualizations/static/README.md)
 python visualizations/static/la_fires_2025.py
 python scripts/build_web_data.py --summer ../dsc106-project-3/data/fires.json
 
-# Background for the maps (relief, freeways, state outlines)
+# Map backgrounds: relief, roads, state outlines
 python scripts/build_basemap.py
 
-# Lower 48 states in 2025 and the fire library: about 27,000 files, roughly an hour and a half
+# The national year and the fire library: about 27,000 files, roughly 90 minutes
 sh scripts/fetch_national.sh
 sh scripts/fetch_context.sh
 python scripts/build_context_data.py
 ```
 
-`data/raw/` is not committed.
-
-## Data
-
-- NOAA GOES-18, GOES-16 and GOES-19 `ABI-L2-FDCC` (Fire/Hot Spot Characterization), NOAA Open Data on AWS,
-  buckets `noaa-goes18`, `noaa-goes16` and `noaa-goes19`: <https://registry.opendata.aws/noaa-goes/>.
-  The national year uses GOES-East: GOES-16 until April 7, 2025, GOES-19 after.
-- NIFC WFIGS interagency fire perimeters and incident locations.
-- Summer 2026 western US fire data from our Project 3 (same product), for the usual daily cycle.
-- Natural Earth land. US Census state outlines.
-- Background only, not analysed: shaded relief from Mapzen Terrain Tiles on AWS Open Data; freeways from
-  US Census TIGER/Line 2024 primary roads.
-- Building, death and wind figures are official counts listed in `js/facts.js` and on the page.
-
-Times are local clock time. Method, limits and sources for the Los Angeles data are in
-[visualizations/static/README.md](visualizations/static/README.md).
+Raw downloads go to `data/raw/`, which is not committed.

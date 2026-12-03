@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Fire After Dark: a flame under a crescent moon, in the page's night and heat colours. -->
+  <defs>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffb84d"/>
+      <stop offset="0.45" stop-color="#f47a1f"/>
+      <stop offset="1" stop-color="#c93d0c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.72" r="0.5">
+      <stop offset="0" stop-color="#f47a1f" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#f47a1f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0b0d12"/>
+  <rect width="64" height="64" rx="14" fill="url(#glow)"/>
+  <path d="M50 8a8 8 0 1 0 6 13.5a6.5 6.5 0 1 1 -6 -13.5z" fill="#e8e4da"/>
+  <path d="M29 9c4 10 16 16 16 31c0 10-6 17-14 17s-14-7-14-16c0-8 4-12 7-17c1 5 3 8 5 9c-1-8-1-16 0-24z" fill="url(#flame)"/>
+  <path d="M31 33c3 5 7 8 7 13c0 5-3 8-7 8s-7-3-7-7c0-5 4-8 7-14z" fill="#ffeeb5"/>
+</svg>

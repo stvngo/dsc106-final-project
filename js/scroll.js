@@ -4,11 +4,12 @@
    - moves the sky, and keeps the rail at the top up to date. */
 
 import { sky } from "./sky.js";
-import { clamp } from "./util.js";
+import { clamp, reducedMotion } from "./util.js";
 
 let charts = new Map();      // chart root element -> chart api
 let targets = [];            // elements that receive progress
 let scrollies = [];          // pinned charts with text cards that are not placed by time
+let timedCards = [];         // text cards placed by time, faded by distance from their reading position
 let chapters = [];
 let railNote = null;         // set by a chart to replace the chapter title (the fire's clock)
 let ticking = false;
@@ -56,6 +57,7 @@ function frame() {
   const y = window.scrollY;
   sky.update(y + vh / 2);
   updateSteps(vh);
+  fadeTimedCards(vh);
 
   for (const t of targets) {
     const r = t.el.getBoundingClientRect();
@@ -111,11 +113,33 @@ function updateSteps(vh) {
   }
 }
 
+/* Cards of a timed scrolly fade in as they reach their reading position and fade out as they
+   leave it, so only one moment of the story is in focus at a time. */
+function fadeTimedCards(vh) {
+  const narrow = window.matchMedia("(max-width: 880px)").matches;
+  for (const card of timedCards) {
+    const r = card.getBoundingClientRect();
+    let o = 0;
+    if (r.bottom > 0 && r.top < vh) {
+      const anchor = narrow ? vh - r.height / 2 - 16 : vh / 2;
+      const d = Math.abs((r.top + r.bottom) / 2 - anchor) / (vh / 2);
+      o = clamp(1 - (d - 0.28) / 0.42);
+    }
+    o = Math.round(o * 50) / 50;
+    if (card._o === o) continue;
+    card._o = o;
+    card.style.opacity = o;
+    card.style.transform = reducedMotion() ? "" : `translateY(${((1 - o) * 14).toFixed(1)}px)`;
+    card.style.visibility = o === 0 ? "hidden" : "";
+  }
+}
+
 /* registry: Map of chart root element -> chart api. */
 export function initScroll(registry) {
   charts = registry;
   targets = [...document.querySelectorAll("[data-progress]")].map((el) => ({ el, pinned: el.dataset.progress === "pinned", last: -1 }));
   scrollies = [...document.querySelectorAll(".scrolly:not([data-timed])")].map((el) => ({ el, steps: [...el.querySelectorAll(".step")], active: -2 }));
+  timedCards = [...document.querySelectorAll(".scrolly[data-timed] .step")];
   buildRail();
   layout();
   frame();

@@ -5,11 +5,12 @@ import { clamp, ease, fireColor, part, phase, pixelPath, planarPath, reducedMoti
 const d3 = window.d3;
 const SAT_LON = -137.2;                       // GOES-West sits over the equator at 137.2°W
 const LA = [-118.56, 34.3];
+const US = [-98.5, 39.0];                     // centre of the lower 48 states
 const LAND_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json";
 
 const CAPTIONS = {
   orbit: "The Earth from GOES-18’s position over the equator at 137.2°W.",
-  scan: "The continental United States is scanned every 5 minutes. Outlined: the lower 48 states, the subject of the next chapter.",
+  scan: "The continental United States, scanned every 5 minutes. Outlined: the lower 48 states, the subject of the next chapter.",
   zoom: "Zooming in to the Los Angeles coast.",
   pixels: "Each tile is one GOES-18 pixel flagged as fire at least twice within two hours, January 7 to 31, 2025, at true size. Blue: Palisades. Orange: Eaton. Green: Hughes. Grey: six smaller fires.",
 };
@@ -59,9 +60,17 @@ export function create(root, { data, states, context }) {
     const r0 = Math.min(W, H) * 0.44;
     // Final scale: 1.5° of longitude across the width of the chart.
     const r1 = (W * 0.92) / ((1.5 * Math.PI) / 180 * Math.cos((LA[1] * Math.PI) / 180));
+    const r = r0 * (r1 / r0) ** z;
+    // First the globe turns from the satellite's view to centre the United States, at the same
+    // size. Then it zooms in to Los Angeles. During the zoom the remaining turn shrinks as fast as
+    // the scale grows (w ~ r0 / r), so Los Angeles stays near the middle instead of drifting off.
+    const turn = ease(phase(p, 0.12, 0.28));
+    const from = [SAT_LON + (US[0] - SAT_LON) * turn, US[1] * turn];
+    const w = (1 - z) * (r0 / r);
+    const centre = [LA[0] + (from[0] - LA[0]) * w, LA[1] + (from[1] - LA[1]) * w];
     const proj = d3.geoOrthographic().clipAngle(90).translate([W / 2, H / 2])
-      .rotate([-(SAT_LON + (LA[0] - SAT_LON) * z), -(LA[1] * z)])
-      .scale(r0 * (r1 / r0) ** z);
+      .rotate([-centre[0], -centre[1]])
+      .scale(r);
     const path = d3.geoPath(proj);
 
     const far = 1 - phase(z, 0.82, 0.97);     // globe layers fade as the detailed coast takes over

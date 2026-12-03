@@ -19,7 +19,7 @@ export function create(root, { library }) {
   const step = library.stepMin * MIN;
   let picked = fires.find((f) => f.id === "palisades") || fires[0];
 
-  part(root, "sub").textContent = `Each dot is one fire over ${library.windowHours} hours. Across: local clock time of its highest half hour. Up: energy radiated in its busiest 24 hours as a share of all four days; 25% would mean spread evenly.`;
+  part(root, "sub").textContent = `Each circle is one fire over ${library.windowHours} hours. Across: local clock time of its highest half hour. Up: energy radiated in its busiest 24 hours as a share of all four days; 25% would mean spread evenly. Circle area: peak power.`;
   const text = document.querySelector('[data-part-for="burst"]');
   if (text) {
     const of = (g) => fires.filter((f) => f.group === g);
@@ -51,6 +51,20 @@ export function create(root, { library }) {
     const head = g.append("text").attr("class", "label strong").attr("y", -10);
     head.append("tspan").text(`${f.name}, ${f.year}`);
     head.append("tspan").attr("class", "small").attr("dx", 8).text(W < 560 ? "GW over four days, night shaded" : `GW over four days · peak ${clock(f.peakClock)} · ${pct(f.best24h)} in its busiest 24 hours · night shaded`);
+    // Hover: the time and power under the pointer.
+    const cross = g.append("line").attr("class", "crosshair").attr("y1", 0).attr("y2", ih).style("opacity", 0);
+    const dot = g.append("circle").attr("r", 3.5).style("fill", color(f)).style("stroke", "var(--surface)").attr("stroke-width", 1.5).style("opacity", 0).attr("pointer-events", "none");
+    g.append("rect").attr("class", "hit").attr("width", iw).attr("height", ih)
+      .on("pointermove", (event) => {
+        const i = Math.max(0, Math.min(f.gw.length - 1, Math.floor((x.invert(d3.pointer(event)[0]) - t0) / step)));
+        const v = f.gw[i];
+        cross.attr("x1", x(t(i))).attr("x2", x(t(i))).style("opacity", 1);
+        dot.attr("cx", x(t(i))).attr("cy", y(v ?? 0)).style("opacity", v == null ? 0 : 1);
+        const at = new Date(+t0 + i * step);
+        tooltip.show(event, `${f.name}, ${fmtDay(at)}, ${fmtClock(at)}`, [["Fire power", v == null ? "no scan" : `${v.toFixed(1)} GW`],
+          ["Day", `${Math.floor(i / (86400000 / step)) + 1} of four`]]);
+      })
+      .on("pointerleave", () => { cross.style("opacity", 0); dot.style("opacity", 0); tooltip.hide(); });
   }
 
   function render() {
@@ -69,17 +83,35 @@ export function create(root, { library }) {
     g.append("text").attr("class", "label").attr("x", iw / 2).attr("y", ih + 36).attr("text-anchor", "middle").text("Clock time of the fire’s peak");
     g.append("text").attr("class", "label small").attr("x", 6).attr("y", ih - 6).text("25%: spread evenly over four days");
 
-    const node = g.selectAll("g.fire").data(fires).join("g").attr("class", "fire").attr("transform", (f) => `translate(${x(f.peakClock)},${y(f.best24h)})`);
-    const dot = node.append("circle").attr("r", 7).style("fill", color).style("stroke", "var(--surface)").attr("stroke-width", 2);
-    node.append("text").attr("class", (f) => `label halo ${f.year === 2025 ? "strong" : ""}`).attr("dy", (f) => (SIDE[f.id] === "above" ? "-1.1em" : "0.35em"))
-      .attr("x", (f) => (SIDE[f.id] === "left" ? -12 : SIDE[f.id] === "above" ? -4 : 12)).attr("text-anchor", (f) => (SIDE[f.id] === "left" ? "end" : "start"))
+    // Circle area shows each fire's peak power.
+    const R = d3.scaleSqrt().domain([0, d3.max(fires, (f) => f.peakGW)]).range([0, W < 560 ? 13 : 17]);
+    const rad = (f) => Math.max(4, R(f.peakGW));
+    // Largest first, so small fires stay on top and hoverable.
+    const node = g.selectAll("g.fire").data(fires.slice().sort((a, b) => b.peakGW - a.peakGW)).join("g").attr("class", "fire")
+      .attr("transform", (f) => `translate(${x(f.peakClock)},${y(f.best24h)})`);
+    const dot = node.append("circle").attr("r", rad).style("fill", color).style("fill-opacity", 0.85).style("stroke", "var(--surface)").attr("stroke-width", 1.5);
+    node.append("text").attr("class", (f) => `label halo ${f.year === 2025 ? "strong" : ""}`)
+      .attr("y", (f) => (SIDE[f.id] === "above" ? -(rad(f) + 6) : 0)).attr("dy", "0.35em")
+      .attr("x", (f) => (SIDE[f.id] === "left" ? -(rad(f) + 5) : SIDE[f.id] === "above" ? -4 : rad(f) + 5))
+      .attr("text-anchor", (f) => (SIDE[f.id] === "left" ? "end" : "start"))
       .text((f) => `${f.name} ${f.year}`);
-    const mark = () => dot.attr("r", (f) => (f === picked ? 9 : 7)).style("stroke", (f) => (f === picked ? "var(--ink)" : "var(--surface)"));
-    node.append("circle").attr("class", "hit").attr("r", 22).style("cursor", "pointer")
+    const mark = () => dot.attr("stroke-width", (f) => (f === picked ? 2.5 : 1.5)).style("stroke", (f) => (f === picked ? "var(--ink)" : "var(--surface)"));
+
+    // Size key in the empty lower left of the plot.
+    const key = g.append("g").attr("class", "size-key").attr("transform", `translate(14,${y(0.46)})`);
+    key.append("text").attr("class", "label small").attr("y", -26).text("Circle area: peak power");
+    let kx = 0;
+    for (const v of [10, 50, 100]) {
+      const r = R(v);
+      key.append("circle").attr("cx", kx + r).attr("cy", 0).attr("r", r).style("fill", "none").style("stroke", "var(--ink-2)").attr("stroke-width", 1);
+      key.append("text").attr("class", "label small").attr("x", kx + r).attr("y", r + 12).attr("text-anchor", "middle").text(`${v} GW`);
+      kx += 2 * r + 28;
+    }
+    node.append("circle").attr("class", "hit").attr("r", (f) => Math.max(14, rad(f) + 4)).style("cursor", "pointer")
       .on("pointermove", (event, f) => {
         if (picked !== f) { picked = f; mark(); drawDetail(); }
         tooltip.show(event, `${f.name}, ${f.year}`, [
-          ["Peak", `${f.peakGW} GW at ${clock(f.peakClock)}`],
+          ["Peak power", `${f.peakGW} GW at ${clock(f.peakClock)}`],
           ["Busiest 24 hours", `${pct(f.best24h)} of four days’ energy`],
           ["Released at night", `${pct(f.nightShare)} (night was ${pct(f.nightHours)} of the hours)`],
           ["Place", f.place],

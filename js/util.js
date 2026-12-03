@@ -31,7 +31,8 @@ export const token = (name) => getComputedStyle(document.documentElement).getPro
 export const tooltip = (() => {
   const el = document.getElementById("tooltip");
   return {
-    show(event, title, rows = []) {
+    /* rows: [[label, value], ...]. extra: an optional DOM node (a small chart) shown under the rows. */
+    show(event, title, rows = [], extra = null) {
       el.replaceChildren();
       const t = document.createElement("div");
       t.className = "t-title";
@@ -47,6 +48,7 @@ export const tooltip = (() => {
         r.append(a, b);
         el.append(r);
       }
+      if (extra) el.append(extra);
       el.hidden = false;
       const pad = 14;
       const { innerWidth: vw, innerHeight: vh } = window;

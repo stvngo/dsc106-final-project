@@ -1,17 +1,23 @@
 /* Where and when the lower 48 states burned in 2025.
    Map: one dot per 0.2° cell, sized and coloured by the fire energy radiated there.
-   Table under it: for four regions, the share of the year's energy in each month and in
-   each hour of the day. Picking a month (buttons, table or Play) filters the map. */
-import { clamp, fmtHour, fmtInt, part, reducedMotion, tooltip, width } from "../util.js";
+   Hovering a place shows its region's share of the year's energy in each month and in each
+   hour of the day. Picking a month (buttons or Play) filters the map; it plays once on its own. */
+import { clamp, fmtHour, part, reducedMotion, tooltip, width } from "../util.js";
 
 const d3 = window.d3;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LEVELS = 32;
+/* Regions as listed in the method notes. Every other state is Midwest and Northeast. */
+const REGIONS = {
+  West: ["Washington", "Oregon", "California", "Nevada", "Idaho", "Montana", "Wyoming", "Utah", "Colorado", "Arizona", "New Mexico"],
+  Plains: ["North Dakota", "South Dakota", "Nebraska", "Kansas", "Oklahoma", "Texas"],
+  Southeast: ["Arkansas", "Louisiana", "Mississippi", "Alabama", "Georgia", "Florida", "South Carolina", "North Carolina", "Tennessee", "Kentucky", "Virginia", "West Virginia"],
+};
+const regionOf = (state) => Object.keys(REGIONS).find((k) => REGIONS[k].includes(state)) || "Midwest and Northeast";
 
 export function create(root, { us, states, sky }) {
   const elMap = part(root, "chart");
-  const elTable = part(root, "regions");
   const playBtn = part(root, "play");
   const size = us.meta.cellDeg;
   // Cells arrive as [lon, lat, month, TJ, month, TJ, ...].
@@ -37,7 +43,7 @@ export function create(root, { us, states, sky }) {
   const box = d3.select(part(root, "months"));
   const buttons = box.selectAll("button").data(["all", ...d3.range(12)]).join("button").attr("type", "button")
     .text((d) => (d === "all" ? "All year" : MONTHS[d]))
-    .on("click", (_, d) => { stop(); setMonth(d); });
+    .on("click", (_, d) => { stop(); clearTimeout(returnTimer); setMonth(d); });
 
   const target = () => cells.map((c) => (month === "all" ? c.total / vmaxYear : c.m[month] / vmaxMonth));
   const value = (c) => (month === "all" ? c.total : c.m[month]);
@@ -54,7 +60,6 @@ export function create(root, { us, states, sky }) {
       part(root, "title").textContent = `${LONG[month]}: ${pct < 1 ? pct.toFixed(1) : Math.round(pct)}% of the year’s fire energy, most of it in the ${lead.name}`;
     }
     drawLegend();
-    drawTable();
     const to = target();
     tween?.stop();
     if (reducedMotion() || !S) { shown = to; drawFire(); return; }
@@ -73,16 +78,29 @@ export function create(root, { us, states, sky }) {
     playBtn.setAttribute("aria-pressed", "false");
     playBtn.setAttribute("aria-label", "Play the year month by month");
   }
-  function play() {
+  function play(thenAll = false) {
     playBtn.setAttribute("aria-pressed", "true");
     playBtn.setAttribute("aria-label", "Pause");
     setMonth(month === "all" || month === 11 ? 0 : month + 1);
     player = d3.interval(() => {
-      if (month === 11) { stop(); return; }
+      if (month === 11) {
+        stop();
+        // After playing on its own, the map settles back on the whole year.
+        if (thenAll) returnTimer = setTimeout(() => { if (!player && month === 11) setMonth("all"); }, 1600);
+        return;
+      }
       setMonth(month + 1);
     }, reducedMotion() ? 1800 : 1100);
   }
-  playBtn.addEventListener("click", () => (player ? stop() : play()));
+  let returnTimer = null;
+  // Plays once, on its own, the first time most of the map is on screen (not with reduced motion).
+  if (!reducedMotion() && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting) && !player && month === "all") { io.disconnect(); play(true); }
+    }, { threshold: 0.55 });
+    io.observe(elMap);
+  }
+  playBtn.addEventListener("click", () => { clearTimeout(returnTimer); return player ? stop() : play(); });
 
   function drawLegend() {
     const lg = d3.select(part(root, "legend"));
@@ -162,83 +180,46 @@ export function create(root, { us, states, sky }) {
         const c = cells[best];
         const pk = d3.maxIndex(c.m);
         const st = states.features.find((f) => d3.geoContains(f, [c.lon, c.lat]));
+        const region = st && us.regions.find((r) => r.name === regionOf(st.properties.name));
         ring.style("display", null).attr("cx", pts[best][0]).attr("cy", pts[best][1]);
         tooltip.show(event, `${st ? `${st.properties.name}, ` : ""}${c.lat.toFixed(1)}°N ${Math.abs(c.lon).toFixed(1)}°W`, [
           [month === "all" ? `Energy, ${us.meta.year}` : `Energy, ${LONG[month]}`, `${value(c).toFixed(1)} TJ`],
           ["Biggest month", `${LONG[pk]} (${c.m[pk].toFixed(1)} TJ)`],
-        ]);
+        ], region ? regionChart(region) : null);
       })
       .on("pointerleave", () => { ring.style("display", "none"); tooltip.hide(); });
 
     S = { W, H, dpr, pts, ctx: canvas.getContext("2d"), rmax: clamp(W / 130, 3, 7) };
     drawFire();
-    drawTable();
   }
 
-  /* Four regions: when in the year, and when in the day, each one burns. */
-  function drawTable() {
-    const W = width(elTable);
-    const narrow = W < 560;
-    const rowH = narrow ? 44 : 54;
-    const head = 34;
-    const label = narrow ? 92 : 170;
-    const gap = narrow ? 14 : 36;
-    const H = head + rowH * us.regions.length + 20;
-    const mW = (W - label - gap) * 0.46;
-    const hW = W - label - gap - mW;
-    const svg = d3.select(elTable).selectAll("svg").data([0]).join("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H);
-    svg.selectAll("*").remove();
-    const xm = d3.scaleBand().domain(d3.range(12)).range([label, label + mW]).padding(0.14);
-    const xh = d3.scaleBand().domain(d3.range(24)).range([label + mW + gap, W]).padding(0.14);
-    const top = (arr) => d3.max(arr);
-    svg.append("text").attr("class", "label small").attr("x", label).attr("y", 12).text(narrow ? "By month" : "Share of the region’s year in each month");
-    svg.append("text").attr("class", "label small").attr("x", xh(0)).attr("y", 12).text(narrow ? "By hour (solar time)" : "Share in each hour of the day, local solar time");
-    if (month !== "all") {
-      svg.append("rect").attr("x", xm(month) - 2).attr("y", head - 10).attr("width", xm.bandwidth() + 4).attr("height", H - head - 4).attr("rx", 3)
-        .style("fill", "var(--line)");
-    }
-    us.regions.forEach((r, i) => {
-      const y0 = head + i * rowH;
-      const h = rowH - 12;
-      const row = svg.append("g").attr("transform", `translate(0,${y0})`);
-      row.append("text").attr("class", "label strong").attr("x", 0).attr("y", h - 14).text(narrow && r.name.length > 12 ? "Midwest, NE" : r.name);
-      row.append("text").attr("class", "label small").attr("x", 0).attr("y", h).text(`${fmtInt(r.energyTJ)} TJ`);
-      const total = d3.sum(r.months) || 1;
-      const ms = r.months.map((v) => v / total);
-      const ym = d3.scaleLinear().domain([0, top(ms)]).range([0, h]);
-      row.append("g").selectAll("rect").data(ms).join("rect").attr("x", (_, k) => xm(k)).attr("width", xm.bandwidth()).attr("rx", 1.5)
-        .attr("y", (v) => h - ym(v)).attr("height", (v) => Math.max(0.5, ym(v)))
-        .style("fill", (_, k) => (month === "all" || month === k ? "var(--accent)" : "var(--summer)"));
-      const yh = d3.scaleLinear().domain([0, top(r.hours)]).range([0, h]);
-      const pk = d3.maxIndex(r.hours);
-      row.append("g").selectAll("rect").data(r.hours).join("rect").attr("x", (_, k) => xh(k)).attr("width", xh.bandwidth()).attr("rx", 1.5)
-        .attr("y", (v) => h - yh(v)).attr("height", (v) => Math.max(0.5, yh(v)))
-        .style("fill", (_, k) => (k === pk ? "var(--ink)" : "var(--summer)"));
-      row.append("text").attr("class", "label small halo").attr("x", pk < 9 ? W : xh(0)).attr("y", 10)
-        .attr("text-anchor", pk < 9 ? "end" : "start").text(`peak ${fmtHour(pk)}`);
-      row.append("line").attr("x1", label).attr("x2", W).attr("y1", h + 0.5).attr("y2", h + 0.5).style("stroke", "var(--line)");
-    });
-    const yA = head + rowH * us.regions.length + 6;
-    svg.append("g").selectAll("text").data(narrow ? [0, 3, 6, 9] : d3.range(12)).join("text").attr("class", "label small").attr("text-anchor", "middle")
-      .attr("x", (k) => xm(k) + xm.bandwidth() / 2).attr("y", yA).text((k) => (narrow ? MONTHS[k] : MONTHS[k][0]));
-    svg.append("g").selectAll("text").data(narrow ? [0, 12] : [0, 6, 12, 18]).join("text").attr("class", "label small").attr("text-anchor", (k) => (k ? "middle" : "start"))
-      .attr("x", (k) => (k ? xh(k) + xh.bandwidth() / 2 : xh(0))).attr("y", yA).text((k) => (k === 12 ? "noon" : fmtHour(k)));
-    // Click a month column to filter the map; hover any bar for its value.
-    svg.append("g").selectAll("rect").data(d3.cross(d3.range(us.regions.length), d3.range(12))).join("rect").attr("class", "hit").style("cursor", "pointer")
-      .attr("x", ([, k]) => xm(k) - xm.step() * 0.07).attr("width", xm.step()).attr("y", ([i]) => head + i * rowH - 6).attr("height", rowH)
-      .on("click", (_, [, k]) => { stop(); setMonth(month === k ? "all" : k); })
-      .on("pointermove", (event, [i, k]) => {
-        const r = us.regions[i];
-        tooltip.show(event, `${r.name}, ${LONG[k]}`, [["Fire energy", `${fmtInt(r.months[k])} TJ`], ["Share of the region’s year", `${(r.months[k] / (d3.sum(r.months) || 1) * 100).toFixed(1)}%`]]);
-      })
-      .on("pointerleave", tooltip.hide);
-    svg.append("g").selectAll("rect").data(d3.cross(d3.range(us.regions.length), d3.range(24))).join("rect").attr("class", "hit").style("cursor", "default")
-      .attr("x", ([, k]) => xh(k) - xh.step() * 0.07).attr("width", xh.step()).attr("y", ([i]) => head + i * rowH - 6).attr("height", rowH)
-      .on("pointermove", (event, [i, k]) => {
-        const r = us.regions[i];
-        tooltip.show(event, `${r.name}, ${fmtHour(k)} to ${fmtHour((k + 1) % 24)}`, [["Share of the region’s fire energy", `${(r.hours[k] * 100).toFixed(1)}%`]]);
-      })
-      .on("pointerleave", tooltip.hide);
+  /* A region's year and day, drawn small for the tooltip: share of its energy in each month
+     (the month on show is highlighted) and in each hour of the day, local solar time. */
+  function regionChart(r) {
+    const W = 248, H = 92, gap = 14, h = 50;
+    const mW = 92, hW = W - mW - gap;
+    const xm = d3.scaleBand().domain(d3.range(12)).range([0, mW]).padding(0.15);
+    const xh = d3.scaleBand().domain(d3.range(24)).range([mW + gap, W]).padding(0.15);
+    const ms = r.months.map((v) => v / (d3.sum(r.months) || 1));
+    const ym = d3.scaleLinear().domain([0, d3.max(ms) || 1]).range([0, h]);
+    const yh = d3.scaleLinear().domain([0, d3.max(r.hours) || 1]).range([0, h]);
+    const pk = d3.maxIndex(r.hours);
+    const box = document.createElement("div");
+    box.className = "t-chart";
+    const svg = d3.select(box).append("svg").attr("width", W).attr("height", H).attr("viewBox", `0 0 ${W} ${H}`);
+    svg.append("text").attr("x", 0).attr("y", 10).text(`${r.name}: by month`);
+    svg.append("text").attr("x", mW + gap).attr("y", 10).text(`by hour, peak ${fmtHour(pk)}`);
+    const g = svg.append("g").attr("transform", "translate(0,16)");
+    g.selectAll("rect.m").data(ms).join("rect").attr("class", "m").attr("x", (_, k) => xm(k)).attr("width", xm.bandwidth())
+      .attr("y", (v) => h - ym(v)).attr("height", (v) => Math.max(0.5, ym(v)))
+      .style("fill", (_, k) => (month === k ? "var(--accent)" : "var(--summer)"));
+    g.selectAll("rect.h").data(r.hours).join("rect").attr("class", "h").attr("x", (_, k) => xh(k)).attr("width", xh.bandwidth())
+      .attr("y", (v) => h - yh(v)).attr("height", (v) => Math.max(0.5, yh(v)))
+      .style("fill", (_, k) => (k === pk ? "var(--ink)" : "var(--summer)"));
+    const lab = (x, text, anchor = "start") => g.append("text").attr("x", x).attr("y", h + 12).attr("text-anchor", anchor).text(text);
+    lab(xm(0), "Jan"); lab(xm(11) + xm.bandwidth(), "Dec", "end");
+    lab(xh(0), "12 a.m."); lab(xh(12) + xh.bandwidth() / 2, "noon", "middle"); lab(xh(23) + xh.bandwidth(), "11 p.m.", "end");
+    return box;
   }
 
   sky.onChange(() => { drawLegend(); drawFire(); });

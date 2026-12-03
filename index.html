@@ -44,6 +44,13 @@
   </header>
 
   <main>
+    <figure class="bleed photo-open" data-sky="night">
+      <img src="img/la-fires-nbc-2400.webp" width="2400" height="1600" alt="Night. Houses on a dark hillside are engulfed in flames under a towering cloud of orange-lit smoke, with a single tall palm tree silhouetted against the fire.">
+      <figcaption><span>Houses burn on a Los Angeles hillside, January 2025.</span>
+        <span class="photo-credit">Photo via NBC News</span></figcaption>
+      <!-- TODO(team): confirm the photographer and the NBC page this image came from. -->
+    </figure>
+
     <!-- ================================================================ 1. the watcher -->
     <section class="chapter" id="c1" data-chapter="The watcher" data-sky="night">
       <div class="scrolly" data-progress="pinned">
@@ -73,6 +80,28 @@
               These are the 113 pixels that saw fire around Los Angeles in January 2025.</p>
           </article>
         </div>
+      </div>
+
+      <div class="feature wide">
+        <div class="feature-text">
+          <h3>What it sees by day</h3>
+          <p>Fire pixels are only part of what GOES-18 records. Its visible channels see the smoke. At 3 p.m. on
+            January 7, four and a half hours after the first report, the Palisades plume already stretched well over
+            100 km out over the Pacific. The Eaton Fire had not yet started.</p>
+        </div>
+        <figure class="sat-figure">
+          <div class="sat-frame">
+            <img src="img/goes18-truecolor-2025-01-07.webp" width="1600" height="1169" loading="lazy" alt="Satellite view of the Southern California coast in clear weather. A grey-brown smoke plume starts at the coast west of Los Angeles and streams south-west for well over 100 km across the dark blue Pacific, past the Channel Islands.">
+            <span class="sat-pt left" style="left: 53.26%; top: 33.21%"><span>Palisades Fire</span></span>
+            <span class="sat-pt" style="left: 60%; top: 33.93%"><span>Downtown LA</span></span>
+            <span class="sat-pt" style="left: 83.48%; top: 81.43%"><span>San Diego</span></span>
+            <span class="sat-pt" style="left: 28.26%; top: 20.71%"><span>Santa Barbara</span></span>
+            <span class="sat-note" style="left: 26%; top: 70%">Smoke plume</span>
+          </div>
+          <figcaption><span>GOES-18 true colour, January 7, 2025, 3:01 p.m. PST: one 5-minute scan of ABI bands 1, 2 and 3, combined by us
+            (the green channel is simulated, as GOES has no green band).</span>
+            <span class="photo-credit">Data: NOAA GOES-18, NOAA Open Data on AWS</span></figcaption>
+        </figure>
       </div>
 
       <div class="feature">
@@ -184,7 +213,8 @@
           <h3>Different places, different seasons, one clock</h3>
           <p>The same scans on a map. Fire moves around the country through the year, from the Southeast and the
             Plains in spring to the West in summer. The hour it peaks does not move.</p>
-          <p class="hint">Press Play or pick a month. Click a month in the table to do the same. Hover the map or a bar for values.</p>
+          <p class="hint">The year plays month by month when the map comes into view. Pick a month to stop there. Hover the
+            map for a place's energy, and for its region's year and day.</p>
         </div>
         <figure class="chart-card" data-chart="usmap">
           <figcaption>
@@ -201,7 +231,6 @@
             <div class="legend" data-part="legend"></div>
           </div>
           <div class="chart" data-part="chart" role="img" aria-label="Map of the lower 48 states showing where GOES satellites detected fire in 2025"></div>
-          <div class="chart regions" data-part="regions" role="img" aria-label="For four regions, the share of yearly fire energy in each month and in each hour of the day"></div>
         </figure>
       </div>
     </section>
@@ -232,15 +261,15 @@
       </div>
     </section>
 
-    <div class="interlude"><p>Unless the wind is blowing.</p></div>
+    <div class="interlude"><p>Some fires do not wait for the afternoon.</p></div>
 
     <!-- ================================================================ 4. the exception -->
     <section class="chapter" id="c4" data-chapter="The exception" data-sky="dusk" data-needs="library">
       <div class="chapter-head">
         <p class="step-kicker">Chapter 4 · The exception</p>
-        <h2>Wind does not check the time</h2>
+        <h2>Wind-driven fires burn in one burst</h2>
         <p class="lede">In autumn and winter, dry winds pour downslope from the deserts toward the California coast,
-          day and night. A fire that starts in them does not wait for the afternoon.</p>
+          day and night. A fire that starts in them burns hardest within hours of starting, whatever the hour.</p>
       </div>
       <div class="feature wide">
         <div class="feature-text">
@@ -320,7 +349,7 @@
           </div>
           <div class="night-dock panel" data-part="dock">
             <div class="chart" data-part="strip" role="img" aria-label="Fire radiative power of the Palisades and Eaton fires over 25 hours"></div>
-            <p class="chart-sub">Each tile is one GOES-18 pixel at true size, coloured by its fire radiative power (30-minute average of 5-minute scans, square-root scale). Dim tiles burned earlier. Dashed outlines: final perimeters. Grey lines: freeways.</p>
+            <p class="chart-sub">Each tile is one GOES-18 pixel at true size, coloured by its fire radiative power (30-minute average of 5-minute scans, square-root scale). Dim tiles burned earlier. Dashed outlines: final perimeters. Dashed circles: how far each fire has reached from its reported origin, counting only burning area connected to it. Grey lines: freeways.</p>
           </div>
         </figure>
       </div>
@@ -328,6 +357,12 @@
         <article class="step" data-time="2025-01-07T10:35">
           <p class="timestamp">10:31 a.m.</p>
           <p>One hot pixel in the Santa Monica Mountains. The scrolling is now the clock: keep going to move through the day.</p>
+        </article>
+        <article class="step photo" data-time="2025-01-07T12:40">
+          <figure>
+            <img src="img/palisades-firefighter-tpr.webp" width="1200" height="800" loading="lazy" alt="A firefighter in yellow gear vaults over a low wall beside a house whose garage is in flames, under dark smoke.">
+            <figcaption>A firefighter jumps a fence fighting the Palisades Fire, January 7. Photo: Ethan Swope / AP, via NPR.</figcaption>
+          </figure>
         </article>
         <article class="step" data-time="2025-01-07T14:30">
           <p class="timestamp">2:30 p.m.</p>
@@ -341,6 +376,13 @@
           <p class="timestamp">6:18 p.m.</p>
           <p>Forty kilometres east, a second fire starts in Eaton Canyon above Altadena. The satellite has it within
             16 minutes.</p>
+        </article>
+        <article class="step photo" data-time="2025-01-07T19:55">
+          <p>In Altadena, the Eaton Fire reaches neighbourhoods within hours. Residents of a senior centre are wheeled out into the smoke.</p>
+          <figure>
+            <img src="img/eaton-fire-senior-evacuee-tpr.webp" width="1200" height="800" loading="lazy" alt="At night, an elderly woman in a face mask, wrapped in a blanket, sits in a wheelchair in a smoky street lit red by emergency vehicles, with a masked woman behind her.">
+            <figcaption>A senior-centre resident is evacuated as the Eaton Fire approaches Altadena. Photo: Ethan Swope / AP, via NPR.</figcaption>
+          </figure>
         </article>
         <article class="step photo" data-time="2025-01-07T21:20">
           <p class="timestamp">9:21 p.m.</p>
@@ -365,6 +407,14 @@
             energy it would ever release. Eaton, 72%.</p>
         </article>
       </div>
+    </section>
+
+    <section class="moment photo" data-sky="ash">
+      <figure>
+        <img src="img/palisades-home-damage-tpr.webp" width="1200" height="800" loading="lazy" alt="Inside a house that is burning down: walls charred, a spiral staircase and balcony standing over burning rubble, flames along the edges.">
+        <figcaption><span>A house burns in the Palisades Fire, January 2025.</span>
+          <span class="credit">Photo: The Associated Press, via NPR</span></figcaption>
+      </figure>
     </section>
 
     <!-- ================================================================ every home -->
@@ -547,6 +597,15 @@
       </div>
     </section>
 
+    <section class="moment photo" data-sky="morning">
+      <figure>
+        <img src="img/la-structures-damage-la-times.jpeg" width="678" height="452" loading="lazy" alt="Dusk on the beach. A lone chimney stands over the smouldering ruins of beachfront homes, embers glowing in the rubble, the Pacific and a pink sky behind.">
+        <figcaption><span>The ruins of beachfront homes smoulder as the sun sets over the Pacific.</span>
+          <span class="credit">Photo: Los Angeles Times</span></figcaption>
+        <!-- TODO(team): likely Wally Skalij / Los Angeles Times ("Paradise lost along Pacific Coast Highway"); confirm before crediting the photographer. -->
+      </figure>
+    </section>
+
     <!-- ================================================================ 8. what it means -->
     <section class="chapter" id="c8" data-chapter="What it means" data-sky="morning">
       <div class="chapter-head">
@@ -557,14 +616,14 @@
         <article>
           <p class="big">3 p.m.</p>
           <h3>The rule is real</h3>
-          <p>From Georgia to Oregon, fire power peaks mid-afternoon and falls at night, day after day. Fire crews plan
-            their days around it.</p>
+          <p>Across the lower 48 states, fire power peaks in the early afternoon, between 1 and 2 p.m. local solar time,
+            and falls at night. In the western summer the peak is 3 p.m. Fire crews plan their days around it.</p>
         </article>
         <article>
           <p class="big">11 p.m.</p>
           <h3>Wind breaks it</h3>
-          <p>Fires born in strong downslope wind peak when the wind does. In Los Angeles that was six hours after
-            sunset, in the first night.</p>
+          <p>Fires that start in strong wind burn in one burst within hours of starting, at whatever hour that is. In
+            Los Angeles the burst came after dark: Palisades peaked at 11 p.m., six hours after sunset.</p>
         </article>
         <article>
           <p class="big">1 minute</p>
@@ -618,6 +677,14 @@
           <li>The Palisades Fire from UCLA, January 7, 2025, 9:21 p.m.: BulkyOS,
             <a href="https://commons.wikimedia.org/wiki/File:Palisades_Fire_from_UCLA_0671.jpg">Wikimedia Commons</a>,
             <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>. Cropped.</li>
+          <li>Houses burning on a Los Angeles hillside, January 2025: via NBC News.</li>
+          <li>Firefighter jumping a fence, Palisades Fire, January 7, 2025: Ethan Swope / AP; senior-centre resident
+            evacuated as the Eaton Fire approaches Altadena: Ethan Swope / AP; a house burning in the Palisades Fire:
+            The Associated Press. All three via NPR, <a href="https://thepublicsradio.org/npr/see-some-of-the-most-terrifying-and-dramatic-pictures-of-california-wildfire-devastation/">“See some of the most terrifying and dramatic pictures
+            of California wildfire devastation”</a>, January 13, 2025. Copyright The Associated Press.</li>
+          <li>Ruins of beachfront homes at sunset: Los Angeles Times.</li>
+          <li>Satellite true-colour image: NOAA GOES-18 ABI bands 1–3 (<code>ABI-L2-CMIPC</code>), January 7, 2025, 23:01 UTC,
+            processed by us (<code>scripts/build_truecolor.py</code>).</li>
           <li>Altadena after the Eaton Fire, January 13, 2025: Grigory Heaton,
             <a href="https://commons.wikimedia.org/wiki/File:20240113-eaton-fire-destruction-altadena-lake.jpg">Wikimedia Commons</a>,
             <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</li>

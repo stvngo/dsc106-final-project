@@ -18,6 +18,14 @@ const SKY = [
   ["2025-01-07T18:40", "night"], ["2025-01-08T06:10", "night"], ["2025-01-08T07:20", "ash"], ["2025-01-08T10:30", "ash"],
 ];
 const pOf = (t) => (t - T0) / (T1 - T0);
+const LINK_KM = 6;      // as in the static spread figure: a pixel joins once it is this close to the connected area
+
+/* Great-circle distance in km between two [lon, lat] points. */
+function km([lon1, lat1], [lon2, lat2]) {
+  const r = Math.PI / 180;
+  const a = Math.sin(((lat2 - lat1) * r) / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(a));
+}
 
 export function create(root, { data, NAME, context, sky }) {
   const elMap = part(root, "map");
@@ -41,6 +49,39 @@ export function create(root, { data, NAME, context, sky }) {
     return [f, { start: parseTime(g.start), step: g.stepMin * MIN, frames, first }];
   }));
   const pixels = FIRES.flatMap((f) => [...G[f].first.keys()].map((i) => ({ ...data.pixels[i], i, fire: f })));
+
+  /* Reach: for each half-hour step, the distance from the reported origin to the farthest pixel
+     connected to it. A pixel counts once it lies within LINK_KM of the area already connected,
+     so a separate spot fire inside the final perimeter only counts when the fire links up with it. */
+  const reach = Object.fromEntries(FIRES.map((f) => {
+    const origin = data.fires.find((d) => d.id === f).origin;
+    const g = G[f];
+    const centre = (i) => [d3.mean(data.pixels[i].p, (c) => c[0]), d3.mean(data.pixels[i].p, (c) => c[1])];
+    const area = [origin];
+    const pending = [];
+    let best = 0;
+    const series = g.frames.map((fr, k) => {
+      for (const i of fr.keys()) if (g.first.get(i) === k) pending.push(centre(i));
+      for (let joined = true; joined && pending.length;) {
+        joined = false;
+        for (let j = pending.length - 1; j >= 0; j--) {
+          if (area.some((q) => km(q, pending[j]) <= LINK_KM)) {
+            best = Math.max(best, km(origin, pending[j]));
+            area.push(pending[j]);
+            pending.splice(j, 1);
+            joined = true;
+          }
+        }
+      }
+      return best;
+    });
+    return [f, { origin, series }];
+  }));
+  const reachAt = (f, t) => {
+    const g = G[f];
+    const k = Math.floor((t - g.start) / g.step);
+    return k < 0 ? null : reach[f].series[Math.min(k, reach[f].series.length - 1)];
+  };
   const maxMW = d3.max(FIRES.flatMap((f) => data.growth[f].frames.flat()), (d) => d[1]);
   const level = d3.scaleSqrt().domain([0, maxMW]).range([0, 1]).clamp(true);
 
@@ -105,6 +146,7 @@ export function create(root, { data, NAME, context, sky }) {
       const lab = r.append("span");
       lab.append("i").attr("class", "swatch").style("background", `var(--${f})`);
       lab.append("span").text(`${NAME[f]}, GW`);
+      out[`${f}-reach`] = r.append("span").attr("class", "reach");
     }
 
     // The clock and readouts need their text before the free area is measured.
@@ -148,7 +190,17 @@ export function create(root, { data, NAME, context, sky }) {
     places.append("circle").attr("r", 2);
     places.append("text").attr("class", "map-label").attr("text-anchor", "middle").attr("y", (d) => (d[3] === "above" ? -7 : 14)).text((d) => d[0]);
     svg.append("text").attr("class", "label small").attr("x", proj([-118.62, 33.9])[0]).attr("y", proj([-118.62, 33.9])[1])
-      .attr("text-anchor", "middle").style("font-style", "italic").text("Pacific Ocean");
+      .attr("text-anchor", "middle").text("Pacific Ocean");
+    // Reach rings: a dashed circle around each origin, as far as the connected fire has reached.
+    const rings = {};
+    for (const f of FIRES) {
+      const o = reach[f].origin;
+      const [ox, oy] = proj(o);
+      const pxPerKm = proj([o[0] + 1 / (111.32 * Math.cos((o[1] * Math.PI) / 180)), o[1]])[0] - ox;
+      const ring = svg.append("g").attr("class", "reach").attr("transform", `translate(${ox},${oy})`).style("display", "none");
+      rings[f] = { ring, circle: ring.append("circle").attr("class", "reach-ring"), label: ring.append("text").attr("class", "reach-label"), pxPerKm };
+      ring.append("circle").attr("class", "reach-origin").attr("r", 4);
+    }
     // Fire names sit above each final perimeter.
     for (const f of perim) {
       const [[bx0], [bx1, by1]] = geomBounds([f.geometry.coordinates]);
@@ -168,7 +220,7 @@ export function create(root, { data, NAME, context, sky }) {
     key.append("text").attr("class", "map-key map-label").attr("x", 28).attr("text-anchor", "end").text("Less");
     key.append("text").attr("class", "map-key map-label").attr("x", 100).text("more MW");
 
-    D = { pix: pix.nodes(), glow: glow.nodes(), keyStops, x, y, clip, marker, dots, out, t: T0, last: null };
+    D = { pix: pix.nodes(), glow: glow.nodes(), keyStops, x, y, clip, marker, dots, out, rings, t: T0, last: null };
     recolor();
     draw();
   }
@@ -200,6 +252,15 @@ export function create(root, { data, NAME, context, sky }) {
       const v = gwAt(f, t);
       D.dots[f].attr("cx", xt).attr("cy", D.y(v)).style("opacity", v > 0.05 ? 1 : 0);
       D.out[f].text(v > 0.05 ? v.toFixed(1) : "–");
+      const r = reachAt(f, t);
+      const R = D.rings[f];
+      D.out[`${f}-reach`].text(r == null ? "not started" : `reach ${r.toFixed(1)} km`);
+      R.ring.style("display", r == null ? "none" : null);
+      if (r != null) {
+        const rad = r * R.pxPerKm;
+        R.circle.attr("r", rad).style("display", r > 0.5 ? null : "none");
+        R.label.attr("x", rad * 0.71 + 4).attr("y", -rad * 0.71 - 4).text(r > 0.5 ? `${r.toFixed(1)} km` : "");
+      }
     }
 
     // The satellite scans every 5 minutes: the clock ticks in those steps.

@@ -59,6 +59,7 @@ scripts/
   fetch_national.sh           downloads a year of GOES-East scans over the lower 48 states into data/raw/
   fetch_context.sh            downloads the fire library into data/raw/
   build_basemap.py            relief, freeways and state outlines (background only)
+  build_truecolor.py          GOES-18 true-colour image of the Palisades smoke plume, Jan 7, 3:01 p.m. PST
   build_context_data.py       data/raw/ -> data/us_year.json and data/fire_library.json
 visualizations/static/        static analysis: data, figure script, 7 PNG figures, summary table
 PROPOSAL.md                   the project proposal

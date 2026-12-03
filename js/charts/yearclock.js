@@ -110,12 +110,20 @@ export function create(root, { us: west, sky }) {
       .text((i) => (zoomed ? fmtDate(days[i]) : (S.W < 520 ? fmtMonth(days[i])[0] : fmtMonth(days[i]))));
 
     const hl = (HIGHLIGHTS[step] || []).filter((d) => d.d0 >= 0);
-    const box = S.marks.selectAll("g").data(hl).join((enter) => {
-      const e = enter.append("g");
-      e.append("rect").style("fill", "none").style("stroke", "var(--ink)").attr("stroke-width", 1.5).attr("rx", 2);
-      e.append("text").attr("class", "label strong halo");
-      return e;
-    });
+    // Boxes are keyed by their label, so a box fades in when its step starts and out when it ends.
+    const fade = reducedMotion() ? 0 : 450;
+    const box = S.marks.selectAll("g.hl").data(hl, (d) => d.label).join(
+      (enter) => {
+        const e = enter.append("g").attr("class", "hl").style("opacity", 0);
+        e.append("rect").style("fill", "none").style("stroke", "var(--ink)").attr("stroke-width", 1.5).attr("rx", 2);
+        e.append("text").attr("class", "label strong halo");
+        e.transition("fade").duration(fade).style("opacity", 1);
+        return e;
+      },
+      (update) => update,
+      // Leaving boxes drop the class so that redraws during a zoom do not restart their fade.
+      (exit) => exit.classed("hl", false).transition("fade").duration(fade * 0.7).style("opacity", 0).remove(),
+    );
     box.select("rect").attr("x", (d) => clamp(x(d.d0), 0, iw)).attr("width", (d) => Math.max(0, clamp(x(d.d1), 0, iw) - clamp(x(d.d0), 0, iw)))
       .attr("y", (d) => y(d.h0)).attr("height", (d) => y(d.h1) - y(d.h0));
     box.select("text").text((d) => d.label)

@@ -54,6 +54,64 @@ function holdShown(i, p) {
 }
 const LINK_KM = 6;      // as in the static spread figure: a pixel joins once it is this close to the connected area
 
+/* The fire drawn over the satellite's pixels so that it reads as burning ground rather than tiles:
+   a charred scar where the ground has burned, a ragged, mottled flame over burning pixels, and a
+   bright core in the hottest ones. All of it is held inside the final fire perimeters (with a
+   soft margin), because a 2 km pixel is coarser than the burn it saw. Returns per-pixel nodes. */
+function fireLayer(svg, defs, proj, px, perim, path) {
+  const kmPx = Math.abs(proj([-118 + 1 / (111.32 * Math.cos((34.1 * Math.PI) / 180)), 34.1])[0] - proj([-118, 34.1])[0]);
+  const id = (n) => `night-${n}`;
+
+  // Mask: the perimeters, widened by about a kilometre and feathered.
+  const mask = defs.append("mask").attr("id", id("burn")).attr("maskUnits", "userSpaceOnUse")
+    .attr("x", 0).attr("y", 0).attr("width", "100%").attr("height", "100%");
+  defs.append("filter").attr("id", id("feather")).append("feGaussianBlur").attr("stdDeviation", kmPx * 0.35);
+  mask.append("g").attr("filter", `url(#${id("feather")})`).selectAll("path").data(perim).join("path").attr("d", path)
+    .style("fill", "#fff").style("stroke", "#fff").attr("stroke-width", kmPx * 2).attr("stroke-linejoin", "round");
+
+  // Flame: pixel edges broken up by noise, softened, then mottled so the colour is uneven like a burn.
+  const flameF = defs.append("filter").attr("id", id("flame")).attr("x", "-20%").attr("y", "-20%").attr("width", "140%").attr("height", "140%");
+  flameF.append("feTurbulence").attr("type", "fractalNoise").attr("baseFrequency", 1 / (kmPx * 1.6)).attr("numOctaves", 3).attr("seed", 7).attr("result", "noise");
+  flameF.append("feDisplacementMap").attr("in", "SourceGraphic").attr("in2", "noise").attr("scale", kmPx * 2.4)
+    .attr("xChannelSelector", "R").attr("yChannelSelector", "G").attr("result", "warp");
+  flameF.append("feGaussianBlur").attr("in", "warp").attr("stdDeviation", kmPx * 0.3).attr("result", "soft");
+  flameF.append("feTurbulence").attr("type", "fractalNoise").attr("baseFrequency", 1 / (kmPx * 0.8)).attr("numOctaves", 3).attr("seed", 3).attr("result", "grain");
+  flameF.append("feColorMatrix").attr("in", "grain").attr("type", "matrix")
+    .attr("values", "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.4 0 0 0 -0.2").attr("result", "mottle");
+  flameF.append("feComposite").attr("in", "soft").attr("in2", "mottle").attr("operator", "arithmetic")
+    .attr("k1", 0.6).attr("k2", 0.55).attr("k3", 0).attr("k4", 0);
+
+  // Scar: the same broken edge, darker and softer.
+  const scarF = defs.append("filter").attr("id", id("scar")).attr("x", "-20%").attr("y", "-20%").attr("width", "140%").attr("height", "140%");
+  scarF.append("feTurbulence").attr("type", "fractalNoise").attr("baseFrequency", 1 / (kmPx * 0.7)).attr("numOctaves", 3).attr("seed", 11).attr("result", "noise");
+  scarF.append("feDisplacementMap").attr("in", "SourceGraphic").attr("in2", "noise").attr("scale", kmPx * 2.4)
+    .attr("xChannelSelector", "R").attr("yChannelSelector", "G").attr("result", "warp");
+  scarF.append("feGaussianBlur").attr("in", "warp").attr("stdDeviation", kmPx * 0.3);
+
+  defs.append("filter").attr("id", id("core")).attr("x", "-100%").attr("y", "-100%").attr("width", "300%").attr("height", "300%")
+    .append("feGaussianBlur").attr("stdDeviation", kmPx * 0.45);
+
+  const g = svg.append("g").attr("class", "fire").attr("mask", `url(#${id("burn")})`).style("pointer-events", "none");
+  const pixels = svg.selectAll(".heat-glow path").data();
+  const fires = [...new Set(pixels.map((d) => d.fire))];
+  const scar = [], flame = [], core = [];
+  // One group per fire keeps each filter's working area to that fire.
+  const scarG = Object.fromEntries(fires.map((f) => [f, g.append("g").attr("class", "fire-scar").attr("filter", `url(#${id("scar")})`)]));
+  const flameG = Object.fromEntries(fires.map((f) => [f, g.append("g").attr("class", "fire-flame").attr("filter", `url(#${id("flame")})`)]));
+  const coreG = g.append("g").attr("class", "fire-core").attr("filter", `url(#${id("core")})`);
+  pixels.forEach((d) => {
+    scar.push(scarG[d.fire].append("path").attr("d", px(d)).style("fill", "var(--char)").style("opacity", 0).node());
+    flame.push(flameG[d.fire].append("path").attr("d", px(d)).style("opacity", 0).node());
+    const pts = d.p.map((c) => proj(c));
+    const cx = d3.mean(pts, (q) => q[0]);
+    const cy = d3.mean(pts, (q) => q[1]);
+    const c = coreG.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 0).style("opacity", 0).node();
+    c._r = Math.sqrt(Math.abs(d3.polygonArea(pts))) * 0.5;
+    core.push(c);
+  });
+  return { scar, flame, core };
+}
+
 /* Great-circle distance in km between two [lon, lat] points. */
 function km([lon1, lat1], [lon2, lat2]) {
   const r = Math.PI / 180;
@@ -237,12 +295,15 @@ export function create(root, { data, NAME, context, sky }) {
     const proj = d3.geoMercator().fitExtent(free, { type: "MultiPoint", coordinates: [[x0, y0], [x1, y1], [x0, y1], [x1, y0]] });
     const path = planarPath(proj);
     const svg = svgFor(elMap, W, H).attr("class", "full-bleed");
-    svg.append("defs").append("filter").attr("id", "night-blur").attr("x", "-60%").attr("y", "-60%").attr("width", "220%").attr("height", "220%")
+    const defs = svg.append("defs");
+    defs.append("filter").attr("id", "night-blur").attr("x", "-60%").attr("y", "-60%").attr("width", "220%").attr("height", "220%")
       .append("feGaussianBlur").attr("stdDeviation", clamp(proj.scale() / 1400, 5, 22));
     laBase(svg, proj, W, H, data, context);
     svg.append("g").selectAll("path").data(perim).join("path").attr("class", "perimeter faint").attr("d", path);
     const px = pixelPath(proj);
     const glow = svg.append("g").attr("class", "heat-glow").attr("filter", "url(#night-blur)").selectAll("path").data(pixels).join("path").attr("d", px);
+    const fire = fireLayer(svg, defs, proj, px, perim, path);
+    // The satellite's own pixels: invisible, but they take the hover and outline the pixel under the pointer.
     const pix = svg.append("g").attr("class", "heat").selectAll("path").data(pixels).join("path")
       .attr("class", "pixel").attr("d", px)
       .on("pointermove", (event, d) => {
@@ -288,7 +349,7 @@ export function create(root, { data, NAME, context, sky }) {
     key.append("text").attr("class", "map-key map-label").attr("x", 28).attr("text-anchor", "end").text("Less");
     key.append("text").attr("class", "map-key map-label").attr("x", 100).text("more MW");
 
-    D = { pix: pix.nodes(), glow: glow.nodes(), keyStops, x, y, clip, marker, dots, out, rings, notes: [peak, day], t: T0, last: null };
+    D = { pix: pix.nodes(), glow: glow.nodes(), fire, keyStops, x, y, clip, marker, dots, out, rings, notes: [peak, day], t: T0, last: null };
     recolor();
     draw();
   }
@@ -305,12 +366,20 @@ export function create(root, { data, NAME, context, sky }) {
       const key = s.mw > 0 ? Math.round(level(s.mw) * 32) : s.burned ? -1 : -2;
       if (node._key === key) return;
       node._key = key;
-      node.style.fill = key >= 0 ? sky.heat(key / 32) : "var(--burned)";
-      node.style.opacity = key >= 0 ? 0.94 : key === -1 ? 0.5 : 0;
       node.style.pointerEvents = key > -2 ? "auto" : "none";
+      const lvl = key / 32;
       const g = D.glow[i];
-      g.style.fill = key >= 0 ? sky.heat(key / 32) : "none";
-      g.style.opacity = key >= 0 ? 0.35 + 0.65 * (key / 32) : 0;
+      g.style.fill = key >= 0 ? sky.heat(lvl) : "none";
+      g.style.opacity = key >= 0 ? 0.35 + 0.65 * lvl : 0;
+      // Ground that has burned turns to char; burning ground carries a flame and, when hot, a bright core.
+      const { scar, flame, core } = D.fire;
+      scar[i].style.opacity = key === -2 ? 0 : key === -1 ? 0.7 : 0.45;
+      flame[i].style.fill = key >= 0 ? sky.heat(0.05 + 0.75 * lvl) : "none";
+      flame[i].style.opacity = key >= 0 ? 0.6 + 0.35 * Math.sqrt(lvl) : 0;
+      const c = core[i];
+      c.setAttribute("r", key >= 0 ? (c._r * (0.2 + 0.5 * lvl)).toFixed(1) : 0);
+      c.style.fill = sky.heat(1);
+      c.style.opacity = key >= 0 ? 0.7 * lvl ** 2 : 0;
     });
 
     const xt = D.x(t);

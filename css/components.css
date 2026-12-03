@@ -151,8 +151,13 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .fire-label { font: 600 13px var(--font); fill: var(--ink); }
 .heat-glow { display: none; pointer-events: none; }
 :root[data-page="dark"] .heat-glow { display: inline; opacity: 0.85; }
-.heat .pixel { stroke: rgb(0 0 0 / 0.45); stroke-width: 0.7; }
-.heat .pixel:hover { stroke: var(--ink); stroke-width: 1.4; }
+.heat .pixel { fill: transparent; stroke: none; }
+.heat .pixel:hover { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 2; }
+/* The night map's fire: char, flame and hot cores (drawn in night.js). Light adds on a dark page. */
+.fire { --char: #17110d; }
+:root[data-page="light"] .fire { --char: #4a3a30; }
+:root[data-page="dark"] .fire-core { mix-blend-mode: screen; }
+:root[data-page="light"] .fire-core { display: none; }
 .map-frame { border-radius: 10px; overflow: hidden; }
 .map-key { font: 11px var(--font); fill: var(--ink-2); }
 .full-bleed .sea { fill: var(--bg); }

@@ -121,17 +121,24 @@ export function create(root, { facts, sky }) {
   }
 
   /* The panel: the running count for the fire the front is in, and that fire's photograph
-     (the first one for the first half of its squares, the second one after). */
+     (the first one for the first half of its squares, the second one after). Once the front
+     reaches the row of lives lost, the panel shows the death toll and the memorial photograph. */
   function syncPanel(filled, y) {
     if (!panel) return;
     const [pal, eat] = L.blocks;
-    const inEaton = y >= eat.y - L.cell;
-    const b = inEaton ? eat : pal;
-    const k = inEaton ? 1 : 0;
-    const half = filled[k] >= b.n / 2 ? 2 : 1;
-    const next = `${b.id}-${half}`;
-    if (countEl) countEl.textContent = fmtInt(filled[k]);
-    if (labelEl) labelEl.textContent = `of ${fmtInt(b.n)} buildings destroyed in the ${b.name}`;
+    let next;
+    if (y >= L.livesY - 60) {
+      next = "memorial";
+      if (countEl) countEl.textContent = fmtInt(lives);
+      if (labelEl) labelEl.textContent = "people died in the Palisades and Eaton fires";
+    } else {
+      const inEaton = y >= eat.y - L.cell;
+      const b = inEaton ? eat : pal;
+      const k = inEaton ? 1 : 0;
+      next = `${b.id}-${filled[k] >= b.n / 2 ? 2 : 1}`;
+      if (countEl) countEl.textContent = fmtInt(filled[k]);
+      if (labelEl) labelEl.textContent = `of ${fmtInt(b.n)} buildings destroyed in the ${b.name}`;
+    }
     if (next === pane) return;
     pane = next;
     for (const p of panes) {

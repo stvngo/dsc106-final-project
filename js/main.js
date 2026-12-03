@@ -22,11 +22,12 @@ import * as hours from "./charts/hours.js";
 import * as night from "./charts/night.js";
 import * as overview from "./charts/overview.js";
 import * as pixel from "./charts/pixel.js";
+import * as swap from "./charts/swap.js";
 import * as usmap from "./charts/usmap.js";
 import * as yearclock from "./charts/yearclock.js";
 
 const d3 = window.d3;
-const CHARTS = { burst, cold, day1, detection, energy, first48, gigawatt, globe, growth, heartbeats, homes, hours, night, overview, pixel, usmap, yearclock };
+const CHARTS = { burst, cold, day1, detection, energy, first48, gigawatt, globe, growth, heartbeats, homes, hours, night, overview, pixel, swap, usmap, yearclock };
 /* Which extra data file a chart needs, if any. */
 const NEEDS = { yearclock: "us", usmap: "us", heartbeats: "library", burst: "library" };
 

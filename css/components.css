@@ -108,7 +108,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 
 /* ---------------------------------------------------------------- gigawatt blocks */
 .gw-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 34px)); gap: 14px 12px; padding: 6px 0; }
-.gw-block { display: block; opacity: 0; transform: translateY(8px); transition: opacity 400ms, transform 400ms; }
+.gw-block { display: block; opacity: 0; transform: translateY(8px); transition: opacity 250ms, transform 250ms; }
 .gw-block svg, .gw-note svg { display: block; width: 100%; height: auto; fill: var(--palisades); }
 .is-in .gw-block { opacity: 1; transform: none; }
 .gw-note { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
@@ -121,10 +121,13 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--rule); border-radius: 8px;
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.22);
-  padding: 8px 10px; font-size: 13px; line-height: 1.4; max-width: 280px;
+  padding: 8px 10px; font-size: 13px; line-height: 1.4; max-width: min(460px, calc(100vw - 24px));
 }
 .tooltip .t-title { font-weight: 600; margin-bottom: 2px; }
 .tooltip .t-row { display: flex; justify-content: space-between; gap: 12px; color: var(--ink-2); }
+/* One field per line: neither the label nor the value wraps. */
+.tooltip .t-row span, .tooltip .t-row b { white-space: nowrap; }
+.tooltip .t-row b { text-align: right; }
 .tooltip .t-row b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
 
 .load-error { padding: 16px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); margin: 24px auto; max-width: 40rem; }
@@ -193,3 +196,15 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .reach-origin { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; pointer-events: none; }
 .reach-label { font: 500 12px var(--mono); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .readout .reach { font: 500 11px/1.2 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- two kinds of fire */
+.burst-band rect { fill: var(--ink); opacity: 0.07; }
+.burst-ring { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 4 3; }
+
+/* ---------------------------------------------------------------- figures sharing one pinned place */
+.swap { display: grid; align-items: center; }
+.swap > [data-show-on] { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 300ms ease, visibility 0s linear 300ms; }
+.swap > .is-shown { opacity: 1; visibility: visible; transition: opacity 300ms ease, visibility 0s; }
+/* The gigawatt towers rise in one by one each time their figure fades in. */
+.is-shown .gw-block { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .swap > [data-show-on] { transition: none; } }

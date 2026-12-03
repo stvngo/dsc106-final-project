@@ -101,6 +101,8 @@ main { display: block; }
 .scrolly .steps { grid-column: 1; grid-row: 1; position: relative; z-index: 2; padding: 50vh 0 60vh; display: grid; gap: 80vh; align-content: start; }
 .step { display: grid; gap: 12px; opacity: 0.32; transition: opacity 400ms; }
 .step.is-active { opacity: 1; }
+/* A shorter scrolly: fewer screens between cards. */
+.scrolly.compact .steps { padding: 40vh 0 50vh; gap: 60vh; }
 .step h2 { font: 400 clamp(30px, 3.4vw, 44px)/1.06 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
 
 /* Timed scrolly: the map fills the screen and the cards float over it at their moment in time. */
@@ -182,3 +184,21 @@ main { display: block; }
 .step.photo figure { margin: 0; display: grid; gap: 8px; }
 .step.photo img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .step.photo figcaption { font-size: 13px; line-height: 1.4; color: var(--muted); }
+
+/* ---------------------------------------------------------------- every square: chart and pinned photographs */
+.homes-grid { width: min(var(--page), 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 44px; align-items: start; }
+.moment .homes-grid figure { width: auto; margin: 0; }
+.homes-panel { position: sticky; top: calc(var(--rail-h) + 5vh); display: grid; gap: 14px; }
+.homes-count { margin: 0; display: grid; gap: 2px; color: var(--ink-2); font-size: 14px; }
+.homes-count b { font: 600 clamp(32px, 3.4vw, 44px)/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+.homes-photos figure { display: grid; gap: 8px; }
+.homes-photos img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; }
+.homes-photos figcaption { display: grid; gap: 2px; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+@media (max-width: 880px) {
+  .homes-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .homes-panel { position: static; order: -1; }
+  .homes-count { display: none; }
+  /* On a phone the photographs are shown one after another instead of crossfading. */
+  .homes-photos { gap: 20px; }
+  .homes-photos > [data-show-on] { grid-area: auto; opacity: 1; visibility: visible; }
+}

@@ -100,12 +100,16 @@ function buildRail() {
 }
 
 /* The active card of a pinned chart is the last one whose top has passed a line 62% down the
-   screen. Working it out from positions on every frame (instead of from enter and exit events)
+   screen, or, with data-trigger, the last one whose middle has passed a line that far down the
+   screen ("center" is 0.5; a number such as 0.72 switches earlier). Working it out from positions on every frame (instead of from enter and exit events)
    keeps the chart in the right state after a fast scroll or a jump from the rail. */
 function updateSteps(vh) {
   for (const sc of scrollies) {
     let idx = -1;
-    sc.steps.forEach((el, i) => { if (el.getBoundingClientRect().top <= vh * 0.62) idx = i; });
+    sc.steps.forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      if (sc.line ? (r.top + r.bottom) / 2 <= vh * sc.line : r.top <= vh * 0.62) idx = i;
+    });
     if (idx === sc.active) continue;
     sc.active = idx;
     sc.steps.forEach((el, i) => el.classList.toggle("is-active", i === idx));
@@ -138,7 +142,10 @@ function fadeTimedCards(vh) {
 export function initScroll(registry) {
   charts = registry;
   targets = [...document.querySelectorAll("[data-progress]")].map((el) => ({ el, pinned: el.dataset.progress === "pinned", last: -1 }));
-  scrollies = [...document.querySelectorAll(".scrolly:not([data-timed])")].map((el) => ({ el, steps: [...el.querySelectorAll(".step")], active: -2 }));
+  scrollies = [...document.querySelectorAll(".scrolly:not([data-timed])")].map((el) => ({
+    el, steps: [...el.querySelectorAll(".step")], active: -2,
+    line: el.dataset.trigger === "center" ? 0.5 : +el.dataset.trigger || 0,
+  }));
   timedCards = [...document.querySelectorAll(".scrolly[data-timed] .step")];
   buildRail();
   layout();

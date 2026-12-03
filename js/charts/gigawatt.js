@@ -12,7 +12,7 @@ export function create(root, { data }) {
   for (let i = 0; i < n; i++) {
     const b = document.createElement("span");
     b.className = "gw-block";
-    b.style.transitionDelay = `${i * 40}ms`;
+    b.style.transitionDelay = `${i * 15}ms`;
     b.innerHTML = tower;
     grid.append(b);
   }

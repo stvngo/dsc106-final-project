@@ -1,12 +1,24 @@
 /* Every building destroyed in the Palisades and Eaton fires, one square each, then one mark
-   per life lost. A unit chart on canvas: count is the encoding, scrolling only reveals it. */
-import { fmtInt, part, phase, reducedMotion } from "../util.js";
+   per life lost. A unit chart on canvas: count is the encoding, scrolling only reveals it.
+
+   The squares fill row by row up to a fixed line on the screen (LINE), so the burning front stays
+   in place while the filled squares scroll up past it. A pinned panel beside the chart shows the
+   running count and crossfades between photographs of each fire as the front moves through it. */
+import { fmtInt, part, reducedMotion } from "../util.js";
+
+const LINE = 0.62;           // where the fire front sits, as a share of the screen height
+const FRONT_ROWS = 7;        // how many rows behind the front are still drawn burning
 
 export function create(root, { facts, sky }) {
   const el = part(root, "chart");
+  const section = root.closest(".homes");
+  const panel = section?.querySelector(".homes-panel");
+  const panes = panel ? [...panel.querySelectorAll("[data-show-on]")] : [];
+  const countEl = panel?.querySelector('[data-part="count"]');
+  const labelEl = panel?.querySelector('[data-part="count-label"]');
   const groups = [
-    { name: "Palisades Fire", n: facts.palisades.destroyed, deaths: facts.palisades.deaths },
-    { name: "Eaton Fire", n: facts.eaton.destroyed, deaths: facts.eaton.deaths },
+    { id: "palisades", name: "Palisades Fire", n: facts.palisades.destroyed, deaths: facts.palisades.deaths },
+    { id: "eaton", name: "Eaton Fire", n: facts.eaton.destroyed, deaths: facts.eaton.deaths },
   ];
   const total = groups.reduce((s, g) => s + g.n, 0);
   const lives = groups.reduce((s, g) => s + g.deaths, 0);
@@ -16,8 +28,8 @@ export function create(root, { facts, sky }) {
   el.append(canvas);
   const ctx = canvas.getContext("2d");
   let L = null;          // layout
-  let shown = -1;
-  let progress = 0;
+  let shown = "";
+  let pane = "";
 
   function layout() {
     const W = Math.max(280, el.clientWidth);
@@ -44,28 +56,39 @@ export function create(root, { facts, sky }) {
     canvas.height = Math.round(H * dpr);
     canvas.style.height = `${H}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    shown = -1;
-    draw();
+    shown = "";
+    update();
   }
 
-  function draw() {
+  /* How far the front has reached: per block, the squares above the line, filled left to right
+     along the row the line is crossing. */
+  function state() {
+    if (reducedMotion()) return { filled: groups.map((g) => g.n), lifeCount: lives, y: Infinity };
+    const y = window.innerHeight * LINE - canvas.getBoundingClientRect().top;
+    const filled = L.blocks.map((b) => Math.max(0, Math.min(b.n, Math.round(((y - b.y) / L.cell) * L.cols))));
+    const lifeCount = Math.max(0, Math.min(lives, Math.floor((y - L.livesY + 60) / 6)));
+    return { filled, lifeCount, y };
+  }
+
+  function update() {
     if (!L) return;
-    const k = reducedMotion() ? 1 : phase(progress, 0.12, 0.5);
-    const count = Math.round(total * k);
-    const front = total * 0.035;
-    const showLives = reducedMotion() || progress > 0.52;
-    const key = count * 2 + (showLives ? 1 : 0);
-    if (key === shown) return;
-    shown = key;
+    const { filled, lifeCount, y } = state();
+    const key = `${filled.join(",")}|${lifeCount}`;
+    if (key !== shown) { shown = key; draw(filled, lifeCount); }
+    syncPanel(filled, y);
+  }
+
+  function draw(filled, lifeCount) {
     const ink = sky.color("ink") || "#111";
     const ink2 = sky.color("ink-2") || "#555";
     const ember = sky.color("ember") || "#d9480f";
+    const count = filled.reduce((s, v) => s + v, 0);
+    const front = L.cols * FRONT_ROWS;
     ctx.clearRect(0, 0, L.W, L.H);
     ctx.textBaseline = "alphabetic";
-    let left = count;
-    for (const b of L.blocks) {
-      const n = Math.max(0, Math.min(b.n, left));
-      left -= n;
+    let before = 0;                                       // squares counted in earlier blocks
+    L.blocks.forEach((b, k) => {
+      const n = filled[k];
       ctx.fillStyle = ink;
       ctx.font = '600 15px "IBM Plex Sans", system-ui, sans-serif';
       ctx.fillText(b.name, 0, b.y - 12);
@@ -73,23 +96,23 @@ export function create(root, { facts, sky }) {
       ctx.fillStyle = ink2;
       ctx.font = '13px "IBM Plex Mono", ui-monospace, monospace';
       ctx.fillText(`${fmtInt(n)} of ${fmtInt(b.n)} buildings`, w + 12, b.y - 12);
-      // The newest squares are drawn hot and darken as the count moves on, like a fire front.
+      // The newest squares are drawn hot and darken as the front moves on.
       const s = L.cell - (L.cell > 6 ? 2 : 1.5);
-      const done = count - left - n;                      // squares counted before this block
       for (let i = 0; i < n; i++) {
-        const age = (count - (done + i)) / front;
+        const age = (count - (before + i)) / front;
         if (age >= 1 || count >= total) { ctx.fillStyle = ink; ctx.globalAlpha = 0.8; }
         else { ctx.fillStyle = sky.heat(0.25 + 0.6 * (1 - age)); ctx.globalAlpha = 1; }
         ctx.fillRect((i % L.cols) * L.cell, b.y + Math.floor(i / L.cols) * L.cell, s, s);
       }
       ctx.globalAlpha = 1;
-    }
-    if (showLives) {
+      before += n;
+    });
+    if (lifeCount > 0) {
       ctx.fillStyle = ink;
       ctx.font = '400 26px "Newsreader", Georgia, serif';
       ctx.fillText(`${lives} people died.`, 0, L.livesY - 30);
       ctx.fillStyle = ember;
-      for (let i = 0; i < lives; i++) {
+      for (let i = 0; i < lifeCount; i++) {
         ctx.beginPath();
         ctx.arc(L.r + (i % L.perRow) * L.pitch, L.livesY + L.r + Math.floor(i / L.perRow) * L.pitch, L.r, 0, Math.PI * 2);
         ctx.fill();
@@ -97,11 +120,32 @@ export function create(root, { facts, sky }) {
     }
   }
 
-  sky.onChange(() => { shown = -1; draw(); });
-  document.fonts?.ready.then(() => { shown = -1; draw(); });
+  /* The panel: the running count for the fire the front is in, and that fire's photograph
+     (the first one for the first half of its squares, the second one after). */
+  function syncPanel(filled, y) {
+    if (!panel) return;
+    const [pal, eat] = L.blocks;
+    const inEaton = y >= eat.y - L.cell;
+    const b = inEaton ? eat : pal;
+    const k = inEaton ? 1 : 0;
+    const half = filled[k] >= b.n / 2 ? 2 : 1;
+    const next = `${b.id}-${half}`;
+    if (countEl) countEl.textContent = fmtInt(filled[k]);
+    if (labelEl) labelEl.textContent = `of ${fmtInt(b.n)} buildings destroyed in the ${b.name}`;
+    if (next === pane) return;
+    pane = next;
+    for (const p of panes) {
+      const on = p.dataset.showOn === next;
+      p.classList.toggle("is-shown", on);
+      p.setAttribute("aria-hidden", String(!on));
+    }
+  }
+
+  sky.onChange(() => { shown = ""; update(); });
+  document.fonts?.ready.then(() => { shown = ""; update(); });
   layout();
   return {
     resize: layout,
-    progress(p) { progress = p; draw(); },
+    progress() { update(); },
   };
 }

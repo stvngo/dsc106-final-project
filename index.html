@@ -84,59 +84,58 @@
 
       <div class="feature wide">
         <div class="feature-text">
-          <h3>What it sees by day</h3>
-          <p>Fire pixels are only part of what GOES-18 records. Its visible channels see the smoke. At 3 p.m. on
-            January 7, four and a half hours after the first report, the Palisades plume already stretched well over
-            100 km out over the Pacific. The Eaton Fire had not yet started.</p>
+          <h3>What a satellite sees by day</h3>
+          <p>Fire pixels are only part of what satellites record. In daylight they also see the smoke. On January 7,
+            the fire's first day, the Palisades plume poured off the Santa Monica Mountains and straight out over the
+            Pacific. The Eaton Fire had not yet started.</p>
         </div>
         <figure class="sat-figure">
           <div class="sat-frame">
-            <img src="img/goes18-truecolor-2025-01-07.webp" width="1600" height="1169" loading="lazy" alt="Satellite view of the Southern California coast in clear weather. A grey-brown smoke plume starts at the coast west of Los Angeles and streams south-west for well over 100 km across the dark blue Pacific, past the Channel Islands.">
-            <span class="sat-pt left" style="left: 53.26%; top: 33.21%"><span>Palisades Fire</span></span>
-            <span class="sat-pt" style="left: 60%; top: 33.93%"><span>Downtown LA</span></span>
-            <span class="sat-pt" style="left: 83.48%; top: 81.43%"><span>San Diego</span></span>
-            <span class="sat-pt" style="left: 28.26%; top: 20.71%"><span>Santa Barbara</span></span>
-            <span class="sat-note" style="left: 26%; top: 70%">Smoke plume</span>
+            <img src="img/la-fire-first-day.jpeg" width="2000" height="1333" loading="lazy" alt="Satellite photo of the coast at Pacific Palisades and Santa Monica. A pale smoke plume rises from the hills above Pacific Palisades and streams south-west over the dark blue Pacific, with clouds over Santa Monica to the east.">
           </div>
-          <figcaption><span>GOES-18 true colour, January 7, 2025, 3:01 p.m. PST: one 5-minute scan of ABI bands 1, 2 and 3, combined by us
-            (the green channel is simulated, as GOES has no green band).</span>
-            <span class="photo-credit">Data: NOAA GOES-18, NOAA Open Data on AWS</span></figcaption>
+          <figcaption><span>Smoke from the Palisades Fire seen by satellite on Tuesday, January 7, 2025.</span>
+            <span class="photo-credit">Image: NASA, via the <a href="https://www.latimes.com/california/story/2025-01-09/maps-show-los-angeles-county-palisades-fires-rapid-spread-in-first-day">Los Angeles Times</a></span></figcaption>
         </figure>
       </div>
 
-      <div class="feature">
-        <div class="feature-text">
-          <h3>What is inside one square</h3>
-          <p>To the satellite, a pixel is one number. On the ground it can be a neighbourhood. The Palisades Fire
-            covered 36 pixels, and inspectors later counted <span data-fact="palisades.destroyed"></span> destroyed
-            buildings inside its perimeter.</p>
-          <p>That is about <strong><span data-fact="perPixel"></span> buildings for every square</strong>.</p>
+      <!-- One square and one gigawatt: the text cards scroll on the left; the two figures share one
+           pinned place on the right and crossfade when a card's middle is 72% down the screen. -->
+      <div class="scrolly compact" data-trigger="0.72">
+        <div class="stage">
+          <div class="swap" data-chart="swap">
+            <figure class="chart-card" data-chart="pixel" data-show-on="pixel">
+              <figcaption>
+                <h4 class="chart-title">One satellite pixel, drawn with the average number of buildings lost inside it</h4>
+                <p class="chart-sub">Buildings destroyed in the Palisades Fire divided by its 36 fire pixels. An average, not a map: real pixels range from open hillside to dense streets.</p>
+              </figcaption>
+              <div class="chart" data-part="chart" role="img" aria-label="A square representing one satellite pixel filled with small marks, one per destroyed building"></div>
+              <p class="source" data-part="source"></p>
+            </figure>
+            <figure class="chart-card" data-chart="gigawatt" data-show-on="gigawatt">
+              <figcaption>
+                <h4 class="chart-title">Palisades at its peak: 24 gigawatts</h4>
+                <p class="chart-sub">Hourly average of 5-minute scans, 11 p.m. to midnight, January 7. One tower is one gigawatt.</p>
+              </figcaption>
+              <div class="chart" data-part="chart" role="img" aria-label="24 cooling towers, one per gigawatt"></div>
+            </figure>
+          </div>
         </div>
-        <figure class="chart-card" data-chart="pixel">
-          <figcaption>
-            <h4 class="chart-title">One satellite pixel, drawn with the average number of buildings lost inside it</h4>
-            <p class="chart-sub">Buildings destroyed in the Palisades Fire divided by its 36 fire pixels. An average, not a map: real pixels range from open hillside to dense streets.</p>
-          </figcaption>
-          <div class="chart" data-part="chart" role="img" aria-label="A square representing one satellite pixel filled with small marks, one per destroyed building"></div>
-          <p class="source" data-part="source"></p>
-        </figure>
-      </div>
-
-      <div class="feature">
-        <div class="feature-text">
-          <h3>What is a gigawatt of fire</h3>
-          <p>The satellite measures <em>fire radiative power</em>: how fast a fire is throwing off heat as infrared light.
-            One gigawatt is about the electrical output of one large nuclear reactor.</p>
-          <p>At 11 p.m. on January 7, the Palisades Fire alone was radiating as much power as
-            <strong>24 reactors running flat out</strong>.</p>
+        <div class="steps">
+          <article class="step" data-step="pixel">
+              <h3>What is inside one square</h3>
+              <p>To the satellite, a pixel is one number. On the ground it can be a neighbourhood. The Palisades Fire
+                covered 36 pixels, and inspectors later counted <span data-fact="palisades.destroyed"></span> destroyed
+                buildings inside its perimeter.</p>
+              <p>That is about <strong><span data-fact="perPixel"></span> buildings for every square</strong>.</p>
+          </article>
+          <article class="step" data-step="gigawatt">
+              <h3>What is a gigawatt of fire</h3>
+              <p>The satellite measures <em>fire radiative power</em>: how fast a fire is throwing off heat as infrared light.
+                One gigawatt is about the electrical output of one large nuclear reactor.</p>
+              <p>At 11 p.m. on January 7, the Palisades Fire alone was radiating as much power as
+                <strong>24 reactors running flat out</strong>.</p>
+          </article>
         </div>
-        <figure class="chart-card" data-chart="gigawatt">
-          <figcaption>
-            <h4 class="chart-title">Palisades at its peak: 24 gigawatts</h4>
-            <p class="chart-sub">Hourly average of 5-minute scans, 11 p.m. to midnight, January 7. One tower is one gigawatt.</p>
-          </figcaption>
-          <div class="chart" data-part="chart" role="img" aria-label="24 cooling towers, one per gigawatt"></div>
-        </figure>
       </div>
     </section>
 
@@ -287,24 +286,37 @@
           <div class="chart" data-part="chart" role="img" aria-label="Small multiples of fire radiative power over four days for five wind-driven wildfires"></div>
         </figure>
       </div>
-      <div class="feature">
-        <div class="feature-text">
-          <h3>Two kinds of fire</h3>
-          <p>Two numbers separate them: <strong>the hour a fire peaked</strong>, and <strong>how much of its four days’
-            energy came out in its busiest 24 hours</strong>.</p>
-          <p data-part-for="burst" class="result"></p>
-          <p>Caldor, the summer fire that wind pushed through the night, sits up among the wind-driven ones.</p>
-          <p class="hint">Hover a fire to see its four days underneath.</p>
+      <!-- Two kinds of fire: the chart stays pinned while the cards scroll past. Each card changes
+           what the chart emphasises (js/charts/burst.js, step()). -->
+      <div class="scrolly compact">
+        <div class="stage">
+          <figure class="chart-card" data-chart="burst">
+            <figcaption>
+              <h4 class="chart-title">Summer fires peak in the afternoon. Wind-driven fires peak at any hour and are mostly spent in a day</h4>
+              <p class="chart-sub" data-part="sub"></p>
+            </figcaption>
+            <div class="legend" data-part="legend"></div>
+            <div class="chart" data-part="chart" role="img" aria-label="Scatter plot of each fire's peak hour of the day against the share of its energy released in its busiest 24 hours"></div>
+            <div class="chart mini" data-part="detail" aria-hidden="true"></div>
+          </figure>
         </div>
-        <figure class="chart-card" data-chart="burst">
-          <figcaption>
-            <h4 class="chart-title">Summer fires peak in the afternoon. Wind-driven fires peak at any hour and are mostly spent in a day</h4>
-            <p class="chart-sub" data-part="sub"></p>
-          </figcaption>
-          <div class="legend" data-part="legend"></div>
-          <div class="chart" data-part="chart" role="img" aria-label="Scatter plot of each fire's peak hour of the day against the share of its energy released in its busiest 24 hours"></div>
-          <div class="chart mini" data-part="detail" aria-hidden="true"></div>
-        </figure>
+        <div class="steps">
+          <article class="step" data-step="all">
+            <h3>Two kinds of fire</h3>
+            <p>Two numbers separate them: <strong>the hour a fire peaked</strong>, and <strong>how much of its four days’
+              energy came out in its busiest 24 hours</strong>.</p>
+            <p class="hint">Hover a fire to see its four days underneath.</p>
+          </article>
+          <article class="step" data-step="summer">
+            <p data-part-for="burst-summer" class="result"></p>
+          </article>
+          <article class="step" data-step="wind">
+            <p data-part-for="burst-wind" class="result"></p>
+          </article>
+          <article class="step" data-step="caldor">
+            <p>Caldor, the summer fire that wind pushed through the night, sits up among the wind-driven ones.</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -409,24 +421,45 @@
       </div>
     </section>
 
-    <section class="moment photo" data-sky="ash">
-      <figure>
-        <img src="img/palisades-home-damage-tpr.webp" width="1200" height="800" loading="lazy" alt="Inside a house that is burning down: walls charred, a spiral staircase and balcony standing over burning rubble, flames along the edges.">
-        <figcaption><span>A house burns in the Palisades Fire, January 2025.</span>
-          <span class="credit">Photo: The Associated Press, via NPR</span></figcaption>
-      </figure>
-    </section>
-
     <!-- ================================================================ every home -->
-    <section class="moment" id="homes" data-chapter="What the night took" data-sky="ash" data-progress="enter">
+    <section class="moment homes" id="homes" data-chapter="What the night took" data-sky="ash" data-progress="enter">
       <div class="moment-text">
         <p class="timestamp">By morning</p>
         <h2>Every square is a building that burned</h2>
       </div>
-      <figure class="chart-card bare" data-chart="homes">
-        <div class="chart" data-part="chart" role="img" aria-label="Unit chart with one small square for every building destroyed in the Palisades and Eaton fires"></div>
-        <p class="source" data-part="source"></p>
-      </figure>
+      <!-- The squares fill up to a fixed line on the screen as you scroll (js/charts/homes.js); the
+           panel on the right stays pinned and switches photographs as the fill moves through each fire. -->
+      <div class="homes-grid">
+        <figure class="chart-card bare" data-chart="homes">
+          <div class="chart" data-part="chart" role="img" aria-label="Unit chart with one small square for every building destroyed in the Palisades and Eaton fires"></div>
+          <p class="source" data-part="source"></p>
+        </figure>
+        <aside class="homes-panel" aria-label="Running count and photographs of the two fires">
+          <p class="homes-count"><b data-part="count">0</b> <span data-part="count-label">buildings destroyed</span></p>
+          <div class="swap homes-photos">
+            <figure data-show-on="palisades-1" class="is-shown">
+              <img src="img/palisades-home-damage-tpr.webp" width="1200" height="800" loading="lazy" alt="Inside a house that is burning down: walls charred, a spiral staircase and balcony standing over burning rubble, flames along the edges.">
+              <figcaption><span>A house burns in the Palisades Fire, January 2025.</span>
+                <span class="photo-credit">Photo: The Associated Press, via <a href="https://thepublicsradio.org/npr/see-some-of-the-most-terrifying-and-dramatic-pictures-of-california-wildfire-devastation/">NPR</a></span></figcaption>
+            </figure>
+            <figure data-show-on="palisades-2" aria-hidden="true">
+              <img src="img/la-fires-damage-la-times-1600.webp" width="1600" height="1066" loading="lazy" alt="Aerial view of a hillside neighbourhood where nearly every house has burned to its foundations, with a few intact houses and green trees among the ash.">
+              <figcaption><span>Neighbourhoods destroyed by the Palisades Fire, January 9.</span>
+                <span class="photo-credit">Photo: Robert Gauthier / <a href="https://www.latimes.com/california/story/2025-01-16/mapping-los-angeles-damage-from-the-eaton-and-palisades-fires-altadena-pasadena">Los Angeles Times</a></span></figcaption>
+            </figure>
+            <figure data-show-on="eaton-1" aria-hidden="true">
+              <img src="img/eaton-fire-wiki-1600.webp" width="1600" height="1200" loading="lazy" alt="Aerial photo of the Eaton Fire: thick white and grey smoke rising from flames along a steep mountain ridge, with dirt roads cut across the slopes below.">
+              <figcaption><span>The Eaton Fire burns up the slopes of Mount Wilson, January 8.</span>
+                <span class="photo-credit">Photo: Matt Muller, USDA Forest Service, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Eaton_Fire_on_2025-1-8_(cropped).jpg">Wikimedia Commons</a></span></figcaption>
+            </figure>
+            <figure data-show-on="eaton-2" aria-hidden="true">
+              <img src="img/eaton-fire-nbc-web.webp" width="1100" height="927" loading="lazy" alt="Satellite view of a street grid where almost every house is a burned-out foundation, with smoke drifting and a few fires still glowing.">
+              <figcaption><span>Homes burned by the Eaton Fire, seen by satellite.</span>
+                <span class="photo-credit">Satellite image: Maxar Technologies, via <a href="https://www.nbclosangeles.com/news/california-wildfires/eaton-fire-satellite-images-before-after-images/3599373/">NBC Los Angeles</a></span></figcaption>
+            </figure>
+          </div>
+        </aside>
+      </div>
     </section>
 
     <section class="moment photo" data-sky="ash">
@@ -597,15 +630,6 @@
       </div>
     </section>
 
-    <section class="moment photo" data-sky="morning">
-      <figure>
-        <img src="img/la-structures-damage-la-times.jpeg" width="678" height="452" loading="lazy" alt="Dusk on the beach. A lone chimney stands over the smouldering ruins of beachfront homes, embers glowing in the rubble, the Pacific and a pink sky behind.">
-        <figcaption><span>The ruins of beachfront homes smoulder as the sun sets over the Pacific.</span>
-          <span class="credit">Photo: Los Angeles Times</span></figcaption>
-        <!-- TODO(team): likely Wally Skalij / Los Angeles Times ("Paradise lost along Pacific Coast Highway"); confirm before crediting the photographer. -->
-      </figure>
-    </section>
-
     <!-- ================================================================ 8. what it means -->
     <section class="chapter" id="c8" data-chapter="What it means" data-sky="morning">
       <div class="chapter-head">
@@ -682,9 +706,15 @@
             evacuated as the Eaton Fire approaches Altadena: Ethan Swope / AP; a house burning in the Palisades Fire:
             The Associated Press. All three via NPR, <a href="https://thepublicsradio.org/npr/see-some-of-the-most-terrifying-and-dramatic-pictures-of-california-wildfire-devastation/">“See some of the most terrifying and dramatic pictures
             of California wildfire devastation”</a>, January 13, 2025. Copyright The Associated Press.</li>
-          <li>Ruins of beachfront homes at sunset: Los Angeles Times.</li>
-          <li>Satellite true-colour image: NOAA GOES-18 ABI bands 1–3 (<code>ABI-L2-CMIPC</code>), January 7, 2025, 23:01 UTC,
-            processed by us (<code>scripts/build_truecolor.py</code>).</li>
+          <li>Neighbourhoods destroyed by the Palisades Fire, January 9, 2025: Robert Gauthier / Los Angeles Times, in
+            <a href="https://www.latimes.com/california/story/2025-01-16/mapping-los-angeles-damage-from-the-eaton-and-palisades-fires-altadena-pasadena">“Mapping the damage from the Eaton and Palisades fires”</a>, January 16, 2025.</li>
+          <li>The Eaton Fire on the slopes of Mount Wilson, January 8, 2025: Matt Muller, USDA Forest Service, public domain,
+            <a href="https://commons.wikimedia.org/wiki/File:Eaton_Fire_on_2025-1-8_(cropped).jpg">Wikimedia Commons</a>.</li>
+          <li>Satellite view of homes burned by the Eaton Fire: Maxar Technologies, via
+            <a href="https://www.nbclosangeles.com/news/california-wildfires/eaton-fire-satellite-images-before-after-images/3599373/">NBC Los Angeles</a>.</li>
+          <li>Satellite image of the Palisades Fire smoke, January 7, 2025: NASA, via Sean Greene,
+            <a href="https://www.latimes.com/california/story/2025-01-09/maps-show-los-angeles-county-palisades-fires-rapid-spread-in-first-day">“These maps show Palisades fire’s rapid spread in first day”</a>, Los Angeles Times,
+            January 9, 2025.</li>
           <li>Altadena after the Eaton Fire, January 13, 2025: Grigory Heaton,
             <a href="https://commons.wikimedia.org/wiki/File:20240113-eaton-fire-destruction-altadena-lake.jpg">Wikimedia Commons</a>,
             <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</li>

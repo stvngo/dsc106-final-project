@@ -8,7 +8,7 @@ wind-driven Palisades and Eaton fires broke that clock and burned hardest in the
 
 **[Read the story →](https://stvngo.github.io/dsc106-final-project/)**
 
-https://github.com/user-attachments/assets/f2918cd9-8d2c-4895-b36e-55a3afa6cc1f
+[![Demo video: Fire After Dark, the night map at 11:30 p.m. on January 7, 2025](img/demo-poster.jpg)](https://stvngo.github.io/dsc106-final-project/img/fire_after_dark_clean.mp4)
 
 Steven Ngo, Aditya Mittal and Leo Wong · DSC 106, UC San Diego
 

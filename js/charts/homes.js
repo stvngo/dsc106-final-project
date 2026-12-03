@@ -110,7 +110,7 @@ export function create(root, { facts, sky }) {
     if (lifeCount > 0) {
       ctx.fillStyle = ink;
       ctx.font = '400 26px "Newsreader", Georgia, serif';
-      ctx.fillText(`${lives} people died.`, 0, L.livesY - 30);
+      ctx.fillText(`${lives} lives were lost.`, 0, L.livesY - 30);
       ctx.fillStyle = ember;
       for (let i = 0; i < lifeCount; i++) {
         ctx.beginPath();

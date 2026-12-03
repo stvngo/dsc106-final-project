@@ -1,5 +1,14 @@
 # Fire After Dark
 
+[![Live site](https://img.shields.io/github/deployments/stvngo/dsc106-final-project/github-pages?label=live%20site&logo=githubpages&logoColor=white)](https://stvngo.github.io/dsc106-final-project/)
+![DSC 106, UC San Diego](https://img.shields.io/badge/DSC_106-UC_San_Diego-182B49)
+[![Data: NOAA GOES](https://img.shields.io/badge/data-NOAA_GOES--18_%2F_16_%2F_19-0A4595)](https://registry.opendata.aws/noaa-goes/)
+[![D3.js v7](https://img.shields.io/badge/D3.js-v7-F9A03C?logo=d3&logoColor=white)](https://d3js.org/)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES_modules-F7DF1E?logo=javascript&logoColor=black)
+![HTML and CSS](https://img.shields.io/badge/HTML5-CSS3-E34F26?logo=html5&logoColor=white)
+![Python](https://img.shields.io/badge/Python-data_pipeline-3776AB?logo=python&logoColor=white)
+![Last commit](https://img.shields.io/github/last-commit/stvngo/dsc106-final-project)
+
 **Wildfire usually follows the sun. The January 2025 Los Angeles fires did not.**
 
 A scrolling data story built from GOES weather satellite fire scans, taken every 5 minutes. It shows

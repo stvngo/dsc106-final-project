@@ -4,200 +4,737 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fire After Dark</title>
-  <meta name="description" content="The January 2025 Los Angeles fires as seen by the GOES-18 weather satellite, every 5 minutes. DSC 106 final project prototype.">
+  <meta name="description" content="Wildfire usually follows the sun. The January 2025 Los Angeles fires did not. A scrolling story built from GOES weather satellite scans taken every 5 minutes.">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
-  <header class="hero">
-    <p class="kicker">DSC 106 Final Project · Prototype</p>
-    <h1>Fire After Dark</h1>
-    <p class="dek">The January 2025 Los Angeles fires, watched every 5 minutes from 35,786 km above the Pacific.</p>
-    <p class="hook">At <strong>10:31 a.m. on January 7, 2025</strong>, the GOES-18 weather satellite flagged a hot pixel in the
-      Santa Monica Mountains, one minute after the Palisades Fire was first reported. About twelve hours later that fire was
-      giving off <strong>25 gigawatts</strong> of heat. It was the middle of the night.</p>
-    <p class="byline">Steven Ngo, Aditya Mittal, Leo Wong</p>
+  <a class="skip-link" href="#c2">Skip the introduction</a>
+
+  <nav class="rail is-top" id="rail" aria-label="Chapters">
+    <a class="rail-title" href="#c0">Fire After Dark</a>
+    <ol class="rail-dots" id="rail-dots"></ol>
+    <span class="rail-note" id="rail-note" aria-live="off"></span>
+    <div class="rail-bar" id="rail-bar"></div>
+  </nav>
+
+  <!-- ================================================================ 0. cold open -->
+  <header class="cold" id="c0" data-chapter="11 p.m., January 7" data-sky="night">
+    <figure class="cold-map" data-chart="cold" aria-hidden="true"><div data-part="chart"></div></figure>
+    <div class="cold-text">
+      <div>
+        <p class="timestamp">January 7, 2025 · 11:00 p.m. · Los Angeles</p>
+        <p class="cold-line">In the hills above the Pacific, a wildfire is giving off <strong>24 gigawatts</strong> of heat.</p>
+      </div>
+      <p class="cold-line">It is the middle of the night.</p>
+      <p class="cold-line dim">Fire is not supposed to work this way.</p>
+    </div>
+    <div class="title-block">
+      <h1>Fire After Dark</h1>
+      <p class="dek">Wildfire keeps a daily clock, and people plan around it. This is the story of that clock,
+        told by a satellite that looks every five minutes, and of the night Los Angeles watched it break.</p>
+      <p class="byline">Steven Ngo, Aditya Mittal and Leo Wong · DSC 106 final project</p>
+      <p class="scroll-cue" aria-hidden="true">Scroll</p>
+    </div>
   </header>
 
   <main>
-    <section class="step" id="s-where">
-      <div class="step-text">
-        <p class="step-num">1</p>
-        <h2>Where the satellite saw fire</h2>
-        <p>Each tile is one GOES-18 pixel that was flagged as fire at least twice within two hours, drawn at its true size
-          on the ground: about 2.3 by 2.8 km. Black outlines are the official final perimeters.</p>
-        <p class="hint">Hover a tile for details. Click a fire in the legend to pick it out.</p>
-      </div>
-      <figure class="chart-card">
-        <div class="legend" id="overview-legend"></div>
-        <div class="chart" id="overview-map" role="img" aria-label="Map of GOES-18 fire pixels around Los Angeles, January 7 to 31, 2025"></div>
-      </figure>
-    </section>
+    <figure class="bleed photo-open" data-sky="night">
+      <img src="img/la-fires-nbc-2400.webp" width="2400" height="1600" alt="Night. Houses on a dark hillside are engulfed in flames under a towering cloud of orange-lit smoke, with a single tall palm tree silhouetted against the fire.">
+      <figcaption><span>Houses burn on a Los Angeles hillside, January 2025.</span>
+        <span class="photo-credit">Photo via NBC News</span></figcaption>
+      <!-- TODO(team): confirm the photographer and the NBC page this image came from. -->
+    </figure>
 
-    <section class="step" id="s-soon">
-      <div class="step-text">
-        <p class="step-num">2</p>
-        <h2>How soon did it see each fire?</h2>
-        <p>Grey bars span the reported start times, which disagree between sources. Dots mark the first 5-minute scan
-          that caught each fire. Most fires were caught within a quarter of an hour.</p>
-      </div>
-      <figure class="chart-card">
-        <div class="chart" id="detection" role="img" aria-label="Minutes from each fire's reported start to its first satellite detection"></div>
-      </figure>
-    </section>
-
-    <section class="step" id="s-when">
-      <div class="step-text">
-        <p class="step-num">3</p>
-        <h2>When do fires burn hardest?</h2>
-        <p>Wildfires usually follow the sun. Before you look: <strong>click the hour of the day</strong> when you think a
-          wildfire gives off the most heat.</p>
-        <p class="reveal-text" id="hours-reveal" hidden>In the summer 2026 western fire season, fires peaked at
-          <strong>3 p.m.</strong> and only 22% of their power came out between 7 p.m. and 5 a.m. During the Santa Ana winds,
-          Palisades and Eaton peaked at <strong>11 p.m.</strong> Those first 48 hours held 73% of their energy. When the
-          winds eased, the usual daytime cycle came back.</p>
-      </div>
-      <figure class="chart-card">
-        <div class="controls">
-          <div class="segmented" id="hours-toggle" role="group" aria-label="Los Angeles period">
-            <button type="button" data-k="winds" aria-pressed="true">Santa Ana winds, Jan 7–9</button>
-            <button type="button" data-k="after" aria-pressed="false">After the winds, Jan 9–12</button>
-          </div>
-          <button type="button" class="chip" id="hours-reset">Guess again</button>
+    <!-- ================================================================ 1. the watcher -->
+    <section class="chapter" id="c1" data-chapter="The watcher" data-sky="night">
+      <div class="scrolly" data-progress="pinned">
+        <div class="stage">
+          <figure class="chart-card bare" data-chart="globe">
+            <div class="chart" data-part="chart" role="img" aria-label="The Earth seen from the GOES-18 satellite, zooming in to Los Angeles and the satellite's fire pixels"></div>
+            <p class="stage-caption" data-part="caption"></p>
+          </figure>
         </div>
-        <div class="legend" id="hours-legend"></div>
-        <div class="chart" id="hours" role="img" aria-label="Share of fire power by hour of day"></div>
-      </figure>
-    </section>
-
-    <section class="step" id="s-48">
-      <div class="step-text">
-        <p class="step-num">4</p>
-        <h2>The first 48 hours</h2>
-        <p>Palisades and Eaton both burned hardest after dark, then dropped sharply before dawn on January 8. A second
-          satellite, GOES-16, watching from the other side of the country, saw the same peak and the same drop.</p>
-        <p class="hint">Hover for exact values. Switch to the satellite check to compare GOES-18 with GOES-16.</p>
-      </div>
-      <figure class="chart-card">
-        <div class="controls">
-          <div class="segmented" id="first48-toggle" role="group" aria-label="View">
-            <button type="button" data-k="fires" aria-pressed="true">Palisades and Eaton</button>
-            <button type="button" data-k="check" aria-pressed="false">Satellite check</button>
-          </div>
+        <div class="steps">
+          <article class="step" data-step="orbit">
+            <p class="step-kicker">Chapter 1 · The watcher</p>
+            <h2>35,786 km above the Pacific, a weather satellite holds still</h2>
+            <p>GOES-18 orbits at the same speed the Earth turns, so it always looks down on the same half of the planet.</p>
+          </article>
+          <article class="step" data-step="scan">
+            <p>Every five minutes it scans the continental United States in infrared and flags each spot that is hot
+              enough to be fire. For each one it estimates the heat being radiated, in megawatts.</p>
+          </article>
+          <article class="step" data-step="zoom">
+            <p>A twin, GOES-East, does the same from the other side of the country. Everything on this page comes from
+              their scans: first a year of them over the lower 48 states, then four days each of some well-known
+              western fires, then one night over Los Angeles.</p>
+          </article>
+          <article class="step" data-step="pixels">
+            <p>Up close its view is coarse. Each square is one pixel, about <strong>2.3 by 2.8 km</strong> on the ground.
+              These are the 113 pixels that saw fire around Los Angeles in January 2025.</p>
+          </article>
         </div>
-        <div class="legend" id="first48-legend"></div>
-        <div class="chart" id="first48" role="img" aria-label="Fire radiative power every 30 minutes for the first 48 hours"></div>
-      </figure>
-    </section>
-
-    <section class="step" id="s-grow">
-      <div class="step-text">
-        <p class="step-num">5</p>
-        <h2>Watch each fire grow</h2>
-        <p>Press play to replay each fire in 30-minute steps from its reported start. Coloured tiles are burning in
-          that half hour; grey tiles burned earlier. The strip below shows the fire's total power, and you can click it to jump.</p>
       </div>
-      <figure class="chart-card">
-        <div class="controls">
-          <div class="segmented" id="growth-fire" role="group" aria-label="Fire">
-            <button type="button" data-k="palisades" aria-pressed="true">Palisades</button>
-            <button type="button" data-k="eaton" aria-pressed="false">Eaton</button>
-            <button type="button" data-k="hughes" aria-pressed="false">Hughes</button>
+
+      <div class="feature wide">
+        <div class="feature-text">
+          <h3>What a satellite sees by day</h3>
+          <p>Fire pixels are only part of what satellites record. In daylight they also see the smoke. On January 7,
+            the fire's first day, the Palisades plume poured off the Santa Monica Mountains and straight out over the
+            Pacific. The Eaton Fire had not yet started.</p>
+        </div>
+        <figure class="sat-figure">
+          <div class="sat-frame">
+            <img src="img/la-fire-first-day.jpeg" width="2000" height="1333" loading="lazy" alt="Satellite photo of the coast at Pacific Palisades and Santa Monica. A pale smoke plume rises from the hills above Pacific Palisades and streams south-west over the dark blue Pacific, with clouds over Santa Monica to the east.">
+          </div>
+          <figcaption><span>Smoke from the Palisades Fire seen by satellite on Tuesday, January 7, 2025.</span>
+            <span class="photo-credit">Image: NASA, via the <a href="https://www.latimes.com/california/story/2025-01-09/maps-show-los-angeles-county-palisades-fires-rapid-spread-in-first-day">Los Angeles Times</a></span></figcaption>
+        </figure>
+      </div>
+
+      <!-- One square and one gigawatt: the text cards scroll on the left; the two figures share one
+           pinned place on the right and crossfade when a card's middle is 72% down the screen. -->
+      <div class="scrolly compact" data-trigger="0.72">
+        <div class="stage">
+          <div class="swap" data-chart="swap">
+            <figure class="chart-card" data-chart="pixel" data-show-on="pixel">
+              <figcaption>
+                <h4 class="chart-title">One satellite pixel, drawn with the average number of buildings lost inside it</h4>
+                <p class="chart-sub">Buildings destroyed in the Palisades Fire divided by its 36 fire pixels. An average, not a map: real pixels range from open hillside to dense streets.</p>
+              </figcaption>
+              <div class="chart" data-part="chart" role="img" aria-label="A square representing one satellite pixel filled with small marks, one per destroyed building"></div>
+              <p class="source" data-part="source"></p>
+            </figure>
+            <figure class="chart-card" data-chart="gigawatt" data-show-on="gigawatt">
+              <figcaption>
+                <h4 class="chart-title">Palisades at its peak: 24 gigawatts</h4>
+                <p class="chart-sub">Hourly average of 5-minute scans, 11 p.m. to midnight, January 7. One tower is one gigawatt.</p>
+              </figcaption>
+              <div class="chart" data-part="chart" role="img" aria-label="24 cooling towers, one per gigawatt"></div>
+            </figure>
           </div>
         </div>
-        <div class="player">
-          <button type="button" class="play" id="growth-play" aria-label="Play">
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="icon-play" d="M4 2.5v11l9-5.5z"/><path class="icon-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
-          </button>
-          <input type="range" id="growth-slider" min="0" max="0" value="0" step="1" aria-label="Time after the reported start">
-          <output id="growth-clock" for="growth-slider"></output>
+        <div class="steps">
+          <article class="step" data-step="pixel">
+              <h3>What is inside one square</h3>
+              <p>To the satellite, a pixel is one number. On the ground it can be a neighbourhood. The Palisades Fire
+                covered 36 pixels, and inspectors later counted <span data-fact="palisades.destroyed"></span> destroyed
+                buildings inside its perimeter.</p>
+              <p>That is about <strong><span data-fact="perPixel"></span> buildings for every square</strong>.</p>
+          </article>
+          <article class="step" data-step="gigawatt">
+              <h3>What is a gigawatt of fire</h3>
+              <p>The satellite measures <em>fire radiative power</em>: how fast a fire is throwing off heat as infrared light.
+                One gigawatt is about the electrical output of one large nuclear reactor.</p>
+              <p>At 11 p.m. on January 7, the Palisades Fire alone was radiating as much power as
+                <strong>24 reactors running flat out</strong>.</p>
+          </article>
         </div>
-        <div class="legend" id="growth-legend"></div>
-        <div class="chart" id="growth-map" role="img" aria-label="Map of one fire's burning pixels over time"></div>
-        <div class="chart" id="growth-strip" aria-label="Total fire power over time; click to jump"></div>
-      </figure>
-    </section>
-
-    <section class="step" id="s-day1">
-      <div class="step-text">
-        <p class="step-num">6</p>
-        <h2>Most of the energy came out on day one</h2>
-        <p>Each line starts at the fire's reported start. Switch to the share view to see how much of each fire's total
-          energy was already released, hour by hour.</p>
       </div>
-      <figure class="chart-card">
-        <div class="controls">
-          <div class="segmented" id="day1-toggle" role="group" aria-label="Measure">
-            <button type="button" data-k="cum" aria-pressed="true">Share of energy released</button>
-            <button type="button" data-k="gw" aria-pressed="false">Power, GW</button>
-          </div>
-        </div>
-        <div class="legend" id="day1-legend"></div>
-        <div class="chart" id="day1" role="img" aria-label="Energy released over the first ten days of each fire"></div>
-      </figure>
     </section>
 
-    <section class="step" id="s-energy">
-      <div class="step-text">
-        <p class="step-num">7</p>
-        <h2>How much energy each fire released</h2>
-        <p>Palisades gave off more radiated energy than every other fire combined, and about twice as much per acre as Eaton.</p>
+    <div class="interlude"><p>Most fires keep a schedule.</p></div>
+
+    <!-- ================================================================ 2. the rule -->
+    <section class="chapter" id="c2" data-chapter="The rule" data-sky="day">
+      <div class="chapter-head">
+        <p class="step-kicker">Chapter 2 · The rule</p>
+        <h2>Fire follows the sun</h2>
+        <p class="lede">Before the answer, a question. Over a whole day, when does a wildfire give off its heat?</p>
       </div>
-      <figure class="chart-card">
-        <div class="controls">
-          <div class="segmented" id="energy-toggle" role="group" aria-label="Measure">
-            <button type="button" data-k="energyTJ" aria-pressed="true">Total, TJ</button>
-            <button type="button" data-k="mjPerAcre" aria-pressed="false">Per burned acre, MJ</button>
-          </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Draw your guess</h3>
+          <p><strong>Drag across the chart</strong> from midnight to midnight to sketch how you think a typical
+            wildfire’s power rises and falls over 24 hours.</p>
+          <p class="result" data-result-for="hours-guess" aria-live="polite"></p>
         </div>
-        <div class="chart" id="energy" role="img" aria-label="Total fire radiative energy per fire"></div>
+        <figure class="chart-card" data-chart="hours" data-mode="guess" id="hours-guess">
+          <figcaption>
+            <h4 class="chart-title" data-part="title">When does a wildfire burn hardest?</h4>
+            <p class="chart-sub">Share of total fire radiative power in each hour of the day. Western US, July 13 to August 31, 2026, all GOES-18 fire pixels, by local solar hour.</p>
+          </figcaption>
+          <div class="controls">
+            <div class="legend" data-part="legend"></div>
+            <span class="control-group">
+              <button type="button" class="chip" data-part="show">Skip, show the answer</button>
+              <button type="button" class="chip" data-part="reset" hidden>Draw again</button>
+            </span>
+          </div>
+          <div class="chart" data-part="chart" role="img" aria-label="Share of fire power by hour of day"></div>
+        </figure>
+      </div>
+
+      <div class="scrolly" data-needs="us" data-progress="pinned">
+        <div class="stage">
+          <figure class="chart-card" data-chart="yearclock">
+            <figcaption>
+              <h4 class="chart-title">A year of fire, hour by hour</h4>
+              <p class="chart-sub" data-part="sub"></p>
+            </figcaption>
+            <div class="legend" data-part="legend"></div>
+            <div class="chart" data-part="chart" role="img" aria-label="Heatmap of fire radiative power across the lower 48 states by day of the year and hour of the day, 2025"></div>
+          </figure>
+        </div>
+        <div class="steps">
+          <article class="step" data-step="all">
+            <h3>The same curve, every day</h3>
+            <p>Each column is one day of 2025 and each row one hour of the day, midnight at the top. Darker cells mean more
+              fire power across the lower 48 states.</p>
+          </article>
+          <article class="step" data-step="spring">
+            <p>Late winter and spring belong to the Southeast and the Plains: thousands of mostly small fires, nearly
+              all of their heat inside <strong>the daylight hours</strong>.</p>
+          </article>
+          <article class="step" data-step="summer">
+            <p>Summer: the western wildfire season. The fires are far bigger and burn for weeks, and still the heat piles
+              up in one band, <strong>early afternoon to evening</strong>. Mornings and nights stay pale.</p>
+          </article>
+          <article class="step" data-step="night">
+            <p>Night is not empty, but it is quiet. <span data-part="night-share"></span></p>
+          </article>
+          <article class="step" data-step="january">
+            <p>Now look at the far left: <strong>January 7 and 8</strong>. In the quietest season of the year, the
+              brightest cells sit in the middle of the night. <span data-part="night-top"></span></p>
+          </article>
+        </div>
+      </div>
+
+      <div class="feature wide" data-needs="us">
+        <div class="feature-text">
+          <h3>Different places, different seasons, one clock</h3>
+          <p>The same scans on a map. Fire moves around the country through the year, from the Southeast and the
+            Plains in spring to the West in summer. The hour it peaks does not move.</p>
+          <p class="hint">The year plays month by month when the map comes into view. Pick a month to stop there. Hover the
+            map for a place's energy, and for its region's year and day.</p>
+        </div>
+        <figure class="chart-card" data-chart="usmap">
+          <figcaption>
+            <h4 class="chart-title" data-part="title"></h4>
+            <p class="chart-sub" data-part="sub"></p>
+          </figcaption>
+          <div class="controls">
+            <span class="control-group">
+              <button type="button" class="play" data-part="play" aria-label="Play the year month by month">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="icon-play" d="M4 2.5v11l9-5.5z"/><path class="icon-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
+              </button>
+              <div class="segmented wrap" data-part="months" role="group" aria-label="Month"></div>
+            </span>
+            <div class="legend" data-part="legend"></div>
+          </div>
+          <div class="chart" data-part="chart" role="img" aria-label="Map of the lower 48 states showing where GOES satellites detected fire in 2025"></div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================================================================ 3. the night shift -->
+    <section class="chapter" id="c3" data-chapter="Why night matters" data-sky="golden" data-needs="library">
+      <div class="chapter-head">
+        <p class="step-kicker">Chapter 3 · Why night matters</p>
+        <h2>The night is when a fire rests</h2>
+        <p class="lede">After sunset the air cools, humidity climbs back and the wind usually drops. Flames shorten.
+          Crews use those hours to cut line and get ahead of the next afternoon.</p>
+      </div>
+      <div class="feature wide">
+        <div class="feature-text">
+          <h3>Big summer fires breathe once a day</h3>
+          <p>Four of the largest fires of recent summers, four days each. Shaded bands are night. Each one climbs
+            through the afternoon, peaks between 2 and 8 p.m., falls back overnight and does it again the next day.</p>
+          <p>Caldor is the odd one out: wind kept it burning through the night of August 16. Hold that thought.</p>
+          <p class="hint">Hover any panel: the same clock time lights up in all of them.</p>
+        </div>
+        <figure class="chart-card" data-chart="heartbeats" data-group="summer">
+          <figcaption>
+            <h4 class="chart-title">Four summer fires, four days each</h4>
+            <p class="chart-sub" data-part="sub"></p>
+          </figcaption>
+          <div class="chart" data-part="chart" role="img" aria-label="Small multiples of fire radiative power over four days for four summer wildfires"></div>
+        </figure>
+      </div>
+    </section>
+
+    <div class="interlude"><p>Some fires do not wait for the afternoon.</p></div>
+
+    <!-- ================================================================ 4. the exception -->
+    <section class="chapter" id="c4" data-chapter="The exception" data-sky="dusk" data-needs="library">
+      <div class="chapter-head">
+        <p class="step-kicker">Chapter 4 · The exception</p>
+        <h2>Wind-driven fires burn in one burst</h2>
+        <p class="lede">In autumn and winter, dry winds pour downslope from the deserts toward the California coast,
+          day and night. A fire that starts in them burns hardest within hours of starting, whatever the hour.</p>
+      </div>
+      <div class="feature wide">
+        <div class="feature-text">
+          <h3>A wind-driven fire burns the moment it starts</h3>
+          <p>Five fires that started in strong offshore or downslope wind, from the day they ignited. There is no
+            daily rhythm here. Each is one burst that begins within hours of ignition, at whatever hour that is, and is
+            mostly over within a day.</p>
+          <p class="hint">Hover any panel: the same clock time lights up in all of them.</p>
+        </div>
+        <figure class="chart-card" data-chart="heartbeats" data-group="wind">
+          <figcaption>
+            <h4 class="chart-title">Five wind-driven fires, four days each</h4>
+            <p class="chart-sub" data-part="sub"></p>
+          </figcaption>
+          <div class="chart" data-part="chart" role="img" aria-label="Small multiples of fire radiative power over four days for five wind-driven wildfires"></div>
+        </figure>
+      </div>
+      <!-- Two kinds of fire: the chart stays pinned while the cards scroll past. Each card changes
+           what the chart emphasises (js/charts/burst.js, step()). -->
+      <div class="scrolly compact">
+        <div class="stage">
+          <figure class="chart-card" data-chart="burst">
+            <figcaption>
+              <h4 class="chart-title">Summer fires peak in the afternoon. Wind-driven fires peak at any hour and are mostly spent in a day</h4>
+              <p class="chart-sub" data-part="sub"></p>
+            </figcaption>
+            <div class="legend" data-part="legend"></div>
+            <div class="chart" data-part="chart" role="img" aria-label="Scatter plot of each fire's peak hour of the day against the share of its energy released in its busiest 24 hours"></div>
+            <div class="chart mini" data-part="detail" aria-hidden="true"></div>
+          </figure>
+        </div>
+        <div class="steps">
+          <article class="step" data-step="all">
+            <h3>Two kinds of fire</h3>
+            <p>Two numbers separate them: <strong>the hour a fire peaked</strong>, and <strong>how much of its four days’
+              energy came out in its busiest 24 hours</strong>.</p>
+            <p class="hint">Hover a fire to see its four days underneath.</p>
+          </article>
+          <article class="step" data-step="summer">
+            <p data-part-for="burst-summer" class="result"></p>
+          </article>
+          <article class="step" data-step="wind">
+            <p data-part-for="burst-wind" class="result"></p>
+          </article>
+          <article class="step" data-step="caldor">
+            <p>Caldor, the summer fire that wind pushed through the night, sits up among the wind-driven ones.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="interlude"><p class="timestamp">January 7, 2025</p><p>Los Angeles wakes to a red flag warning.</p></div>
+
+    <!-- ================================================================ 5. one night -->
+    <section class="chapter" id="c5" data-chapter="One night in Los Angeles" data-sky="day">
+      <div class="chapter-head">
+        <p class="step-kicker">Chapter 5 · The case study</p>
+        <h2>One night in Los Angeles</h2>
+        <p class="lede">It had barely rained in eight months. Forecasters warned of a “particularly dangerous situation”:
+          Santa Ana winds with gusts of <span data-fact="gusts"></span> in the mountains. At 10:30 a.m. someone reported
+          smoke above Pacific Palisades.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-text">
+          <h3>The satellite saw it within a minute</h3>
+          <p>Grey bars span the reported start times, which differ between sources. Dots mark the first five-minute scan
+            that flagged each fire. Palisades: <strong>one minute</strong> after the first report.</p>
+          <p class="hint">Hover a row for the exact times.</p>
+        </div>
+        <figure class="chart-card" data-chart="detection">
+          <figcaption>
+            <h4 class="chart-title">Most fires were on the satellite within a quarter of an hour</h4>
+            <p class="chart-sub">Minutes from each fire’s earliest reported start to the first GOES-18 scan with a fire pixel within 5 km of it. Eight Los Angeles area fires, January 2025.</p>
+          </figcaption>
+          <div class="chart" data-part="chart" role="img" aria-label="Minutes from each fire's reported start to its first satellite detection"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="scrolly timed" id="night" data-timed data-progress="pinned" data-sky="clock" aria-label="The first 24 hours of the Palisades and Eaton fires">
+      <div class="stage">
+        <figure class="night-stage" data-chart="night">
+          <div class="chart night-map" data-part="map" role="img" aria-label="Map of Los Angeles showing which satellite pixels were burning at the time on the clock"></div>
+          <div class="night-hud panel" data-part="hud">
+            <div class="clock" aria-live="off">
+              <span class="clock-time" data-part="clock"></span>
+              <span class="clock-sub" data-part="clock-sub"></span>
+            </div>
+            <div class="readouts" data-part="readouts"></div>
+          </div>
+          <div class="night-dock panel" data-part="dock">
+            <div class="chart" data-part="strip" role="img" aria-label="Fire radiative power of the Palisades and Eaton fires over 25 hours"></div>
+            <p class="chart-sub">Each tile is one GOES-18 pixel at true size, coloured by its fire radiative power (30-minute average of 5-minute scans, square-root scale). Dim tiles burned earlier. Dashed outlines: final perimeters. Dashed circles: how far each fire has reached from its reported origin, counting only burning area connected to it. Grey lines: freeways.</p>
+          </div>
+        </figure>
+      </div>
+      <div class="steps">
+        <article class="step" data-time="2025-01-07T10:35">
+          <p class="timestamp">10:31 a.m.</p>
+          <p>One hot pixel in the Santa Monica Mountains. The scrolling is now the clock: keep going to move through the day.</p>
+        </article>
+        <article class="step photo" data-time="2025-01-07T12:40">
+          <figure>
+            <img src="img/palisades-firefighter-tpr.webp" width="1200" height="800" loading="lazy" alt="A firefighter in yellow gear vaults over a low wall beside a house whose garage is in flames, under dark smoke.">
+            <figcaption>A firefighter jumps a fence fighting the Palisades Fire, January 7. Photo: Ethan Swope / AP, via NPR.</figcaption>
+          </figure>
+        </article>
+        <article class="step" data-time="2025-01-07T14:30">
+          <p class="timestamp">2:30 p.m.</p>
+          <p>Ten gigawatts and climbing. On an ordinary fire day, this would be close to the peak.</p>
+        </article>
+        <article class="step" data-time="2025-01-07T16:55">
+          <p class="timestamp">4:55 p.m. · Sunset</p>
+          <p>The sun goes down. This is when a fire usually starts to rest. The wind keeps blowing.</p>
+        </article>
+        <article class="step" data-time="2025-01-07T18:45">
+          <p class="timestamp">6:18 p.m.</p>
+          <p>Forty kilometres east, a second fire starts in Eaton Canyon above Altadena. The satellite has it within
+            16 minutes.</p>
+        </article>
+        <article class="step photo" data-time="2025-01-07T19:55">
+          <p>In Altadena, the Eaton Fire reaches neighbourhoods within hours. Residents of a senior centre are wheeled out into the smoke.</p>
+          <figure>
+            <img src="img/eaton-fire-senior-evacuee-tpr.webp" width="1200" height="800" loading="lazy" alt="At night, an elderly woman in a face mask, wrapped in a blanket, sits in a wheelchair in a smoky street lit red by emergency vehicles, with a masked woman behind her.">
+            <figcaption>A senior-centre resident is evacuated as the Eaton Fire approaches Altadena. Photo: Ethan Swope / AP, via NPR.</figcaption>
+          </figure>
+        </article>
+        <article class="step photo" data-time="2025-01-07T21:20">
+          <p class="timestamp">9:21 p.m.</p>
+          <figure>
+            <img src="img/night-from-ucla.webp" width="1479" height="836" loading="lazy" alt="Night view over dark trees and lit houses toward a ridge. The whole horizon behind the houses glows orange under a purple sky, with wind-bent palm trees in silhouette.">
+            <figcaption>The Palisades Fire seen from the UCLA campus. Photo: BulkyOS, CC BY 4.0.</figcaption>
+          </figure>
+        </article>
+        <article class="step" data-time="2025-01-07T23:15">
+          <p class="timestamp">11:00 p.m.</p>
+          <p>Palisades reaches <strong>24 gigawatts</strong>, the highest hour of its life. With Eaton, the two fires are
+            radiating 33. It is six hours after dark.</p>
+        </article>
+        <article class="step" data-time="2025-01-08T05:30">
+          <p class="timestamp">5:30 a.m.</p>
+          <p>Before dawn the measured power drops to about 4 gigawatts. A second satellite saw the same drop. The data
+            cannot say whether the fires eased or thick smoke hid them.</p>
+        </article>
+        <article class="step" data-time="2025-01-08T09:00">
+          <p class="timestamp">9:00 a.m. · January 8</p>
+          <p>Daylight, and back to 18 gigawatts. In its first 24 hours Palisades released <strong>52%</strong> of all the
+            energy it would ever release. Eaton, 72%.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================ every home -->
+    <section class="moment homes" id="homes" data-chapter="What the night took" data-sky="ash" data-progress="enter">
+      <div class="moment-text">
+        <p class="timestamp">By morning</p>
+        <h2>Every square is a building that burned</h2>
+      </div>
+      <!-- The squares fill up to a fixed line on the screen as you scroll (js/charts/homes.js); the
+           panel on the right stays pinned and switches photographs as the fill moves through each fire. -->
+      <div class="homes-grid">
+        <figure class="chart-card bare" data-chart="homes">
+          <div class="chart" data-part="chart" role="img" aria-label="Unit chart with one small square for every building destroyed in the Palisades and Eaton fires"></div>
+          <p class="source" data-part="source"></p>
+        </figure>
+        <aside class="homes-panel" aria-label="Running count and photographs of the two fires">
+          <p class="homes-count"><b data-part="count">0</b> <span data-part="count-label">buildings destroyed</span></p>
+          <div class="swap homes-photos">
+            <figure data-show-on="palisades-1" class="is-shown">
+              <img src="img/palisades-home-damage-tpr.webp" width="1200" height="800" loading="lazy" alt="Inside a house that is burning down: walls charred, a spiral staircase and balcony standing over burning rubble, flames along the edges.">
+              <figcaption><span>A house burns in the Palisades Fire, January 2025.</span>
+                <span class="photo-credit">Photo: The Associated Press, via <a href="https://thepublicsradio.org/npr/see-some-of-the-most-terrifying-and-dramatic-pictures-of-california-wildfire-devastation/">NPR</a></span></figcaption>
+            </figure>
+            <figure data-show-on="palisades-2" aria-hidden="true">
+              <img src="img/la-fires-damage-la-times-1600.webp" width="1600" height="1066" loading="lazy" alt="Aerial view of a hillside neighbourhood where nearly every house has burned to its foundations, with a few intact houses and green trees among the ash.">
+              <figcaption><span>Neighbourhoods destroyed by the Palisades Fire, January 9.</span>
+                <span class="photo-credit">Photo: Robert Gauthier / <a href="https://www.latimes.com/california/story/2025-01-16/mapping-los-angeles-damage-from-the-eaton-and-palisades-fires-altadena-pasadena">Los Angeles Times</a></span></figcaption>
+            </figure>
+            <figure data-show-on="eaton-1" aria-hidden="true">
+              <img src="img/eaton-fire-wiki-1600.webp" width="1600" height="1200" loading="lazy" alt="Aerial photo of the Eaton Fire: thick white and grey smoke rising from flames along a steep mountain ridge, with dirt roads cut across the slopes below.">
+              <figcaption><span>The Eaton Fire burns up the slopes of Mount Wilson, January 8.</span>
+                <span class="photo-credit">Photo: Matt Muller, USDA Forest Service, public domain, via <a href="https://commons.wikimedia.org/wiki/File:Eaton_Fire_on_2025-1-8_(cropped).jpg">Wikimedia Commons</a></span></figcaption>
+            </figure>
+            <figure data-show-on="eaton-2" aria-hidden="true">
+              <img src="img/eaton-fire-nbc-web.webp" width="1100" height="927" loading="lazy" alt="Satellite view of a street grid where almost every house is a burned-out foundation, with smoke drifting and a few fires still glowing.">
+              <figcaption><span>Homes burned by the Eaton Fire, seen by satellite.</span>
+                <span class="photo-credit">Satellite image: Maxar Technologies, via <a href="https://www.nbclosangeles.com/news/california-wildfires/eaton-fire-satellite-images-before-after-images/3599373/">NBC Los Angeles</a></span></figcaption>
+            </figure>
+            <figure data-show-on="memorial" aria-hidden="true">
+              <img src="img/eaton-memorial-abc.avif" width="1500" height="988" loading="lazy" alt="Outdoors in low sunlight, a line of people stands holding framed portraits of those who died in the Eaton Fire.">
+              <figcaption><span>People hold photos of those who died in the Eaton Fire at a memorial in Altadena, July 7, 2025.</span>
+                <span class="photo-credit">Photo: Mario Tama / Getty Images, via <a href="https://abcnews.com/US/cause-determined-deadly-2025-eaton-fire-southern-california/story?id=135362924">ABC News</a></span></figcaption>
+            </figure>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="moment photo" data-sky="ash">
+      <figure>
+        <img src="img/altadena-after.webp" width="1600" height="1067" loading="lazy" alt="Altadena seen from a distance at sunrise six days after the fire. Bare burned hillsides rise above streets where intact buildings stand next to grey gaps of rubble and scorched trees.">
+        <figcaption><span>Altadena along Lake Avenue, January 13, 2025. Checkpoints still closed the neighbourhood.</span>
+          <span class="credit">Photo: Grigory Heaton, CC BY-SA 4.0</span></figcaption>
       </figure>
     </section>
 
-    <section class="closing">
-      <h2>Takeaway (draft)</h2>
-      <p>For a wind-driven fire, the first hours decide most of what it will do. In Los Angeles those hours came in the
-        middle of the night, the opposite of the usual wildfire cycle, and a satellite saw them unfold in near real time.</p>
+    <!-- ================================================================ 6. the record -->
+    <section class="chapter" id="c6" data-chapter="Reading the record" data-sky="ash">
+      <div class="chapter-head">
+        <p class="step-kicker">Chapter 6 · The record</p>
+        <h2>Reading the night back</h2>
+        <p class="lede">The same scans, laid flat. Three ways to check that what you just scrolled through was real,
+          and that it was unusual.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Two satellites, one story</h3>
+          <p>GOES-16 watches the same ground from the other side of the continent, at a different angle through the
+            smoke. It saw the same climb after dark and the same pre-dawn drop.</p>
+          <p class="hint">Switch to the satellite check to compare them. Hover for values.</p>
+        </div>
+        <figure class="chart-card" data-chart="first48">
+          <figcaption>
+            <h4 class="chart-title" data-part="title"></h4>
+            <p class="chart-sub" data-part="sub"></p>
+          </figcaption>
+          <div class="controls">
+            <div class="legend" data-part="legend"></div>
+            <div class="segmented" data-part="toggle" role="group" aria-label="View">
+              <button type="button" data-k="fires">Palisades and Eaton</button>
+              <button type="button" data-k="check">Satellite check</button>
+            </div>
+          </div>
+          <div class="chart" data-part="chart" role="img" aria-label="Fire radiative power every 30 minutes for the first 48 hours"></div>
+        </figure>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Against the rule</h3>
+          <p>The grey bars are the summer curve you guessed at earlier. The line is Palisades and Eaton. While the Santa
+            Anas blew, their peak sat at <strong>11 p.m.</strong> and 62% of their power came out at night.</p>
+          <p>Switch to the days after the wind eased: the ordinary daytime curve comes straight back.</p>
+        </div>
+        <figure class="chart-card" data-chart="hours" data-mode="compare">
+          <figcaption>
+            <h4 class="chart-title" data-part="title"></h4>
+            <p class="chart-sub">Share of total fire radiative power in each hour of the day. Bars: western US, summer 2026, by solar hour. Line: Palisades and Eaton combined, Pacific Standard Time.</p>
+          </figcaption>
+          <div class="controls">
+            <div class="legend" data-part="legend"></div>
+            <div class="segmented" data-part="toggle" role="group" aria-label="Los Angeles period">
+              <button type="button" data-k="winds">During the winds, Jan 7–9</button>
+              <button type="button" data-k="after">After the winds, Jan 9–12</button>
+            </div>
+          </div>
+          <div class="chart" data-part="chart" role="img" aria-label="Share of fire power by hour of day, summer fires against Los Angeles"></div>
+        </figure>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Replay any of the three large fires</h3>
+          <p>Hughes started two weeks later near Castaic, on a windy morning. It ran in daylight and was nearly spent by
+            nightfall. Same winds, different hour, different fire.</p>
+          <p class="hint">Press play, drag the slider, or click the strip to jump.</p>
+        </div>
+        <figure class="chart-card" data-chart="growth">
+          <figcaption>
+            <h4 class="chart-title">Each fire in half-hour steps from its reported start</h4>
+            <p class="chart-sub">Tiles are GOES-18 pixels at true size. Colour: burning in this half hour, stronger with more power. Grey: burned earlier.</p>
+          </figcaption>
+          <div class="controls">
+            <div class="segmented" data-part="fire" role="group" aria-label="Fire">
+              <button type="button" data-k="palisades">Palisades</button>
+              <button type="button" data-k="eaton">Eaton</button>
+              <button type="button" data-k="hughes">Hughes</button>
+            </div>
+          </div>
+          <div class="player">
+            <button type="button" class="play" data-part="play" aria-label="Play">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="icon-play" d="M4 2.5v11l9-5.5z"/><path class="icon-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
+            </button>
+            <input type="range" data-part="slider" min="0" max="0" value="0" step="1" aria-label="Time after the reported start">
+            <output data-part="clock"></output>
+          </div>
+          <div class="legend" data-part="legend"></div>
+          <div class="chart" data-part="map" role="img" aria-label="Map of one fire's burning pixels over time"></div>
+          <div class="chart strip" data-part="strip" aria-label="Total fire power over time; click to jump"></div>
+        </figure>
+      </div>
     </section>
 
-    <section class="notes" id="prototype-notes">
-      <h2>Prototype notes</h2>
-      <h3>What we have done so far</h3>
-      <p>We chose the January 2025 Los Angeles fires as a case study of wildfire spread. We got this data by pulling the
-        GOES-18 fire scans over Los Angeles over 5-minute intervals for January 7 to 31, 2025. We then matched each fire
-        pixel to an official NIFC perimeter and built seven visualizations using this map linkage. These are now built as
-        D3 charts, with the core interactions of a guess-then-reveal chart, a satellite toggle, and a play button/slider
-        replay of the fires’ growth.</p>
-      <h3>What will be most challenging</h3>
-      <p>The most challenging part of this project to design will be making large 2-3 km satellite pixels feel meaningful
-        next to cities. Cities span very small areas, so maps can look sparse with most satellite pixels being empty with
-        minimal effects. Additionally, another challenge we still need to solve is that a lot of the measurements we use
-        aren’t very intuitive for the reader, like radiative power in gigawatts. Therefore, we plan to make comparisons to
-        familiar things the readers understand to allow them to better grasp these complex topics.</p>
+    <!-- ================================================================ 7. aftermath -->
+    <section class="chapter" id="c7" data-chapter="Aftermath" data-sky="morning">
+      <div class="chapter-head">
+        <p class="step-kicker">Chapter 7 · Aftermath</p>
+        <h2>The first day decided it</h2>
+        <p class="lede">The fires burned for three more weeks. Rain came on January 26 and both were declared contained
+          on January 31. By the satellite’s measure, most of it was over long before.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Most of the energy came out on day one</h3>
+          <p>Each line starts at a fire’s reported start and climbs to 100% of the energy it ever released. Palisades
+            passed halfway in 24 hours. Hughes was 99.7% done.</p>
+          <p class="hint">Switch to power to see the daily pulses that follow.</p>
+        </div>
+        <figure class="chart-card" data-chart="day1">
+          <figcaption>
+            <h4 class="chart-title" data-part="title"></h4>
+            <p class="chart-sub" data-part="sub"></p>
+          </figcaption>
+          <div class="controls">
+            <div class="legend" data-part="legend"></div>
+            <div class="segmented" data-part="toggle" role="group" aria-label="Measure">
+              <button type="button" data-k="cum">Share released</button>
+              <button type="button" data-k="gw">Power</button>
+            </div>
+          </div>
+          <div class="chart" data-part="chart" role="img" aria-label="Energy released over the first ten days of each fire"></div>
+        </figure>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Palisades outweighed everything else combined</h3>
+          <p>About 1,800 terajoules of radiated energy, against roughly 800 for every other fire that month. Per acre
+            burned it gave off about twice as much as Eaton.</p>
+          <p class="hint">Switch to per acre: the gap narrows, but Palisades still leads.</p>
+        </div>
+        <figure class="chart-card" data-chart="energy">
+          <figcaption>
+            <h4 class="chart-title" data-part="title"></h4>
+            <p class="chart-sub" data-part="sub"></p>
+          </figcaption>
+          <div class="controls">
+            <div class="segmented" data-part="toggle" role="group" aria-label="Measure">
+              <button type="button" data-k="energyTJ">Total</button>
+              <button type="button" data-k="mjPerAcre">Per burned acre</button>
+            </div>
+          </div>
+          <div class="chart" data-part="chart" role="img" aria-label="Total fire radiative energy per fire"></div>
+        </figure>
+      </div>
+
+      <div class="feature">
+        <div class="feature-text">
+          <h3>Everything the satellite saw that month</h3>
+          <p>Nine fires in 25 days. Tiles are every pixel flagged at least twice within two hours; outlines are the
+            official final perimeters.</p>
+          <p class="hint">Hover a tile. Press a name in the legend to pick that fire out.</p>
+        </div>
+        <figure class="chart-card" data-chart="overview">
+          <figcaption>
+            <h4 class="chart-title">Where GOES-18 saw fire around Los Angeles, January 7 to 31, 2025</h4>
+            <p class="chart-sub">Pixels flagged in only one scan within two hours are dropped (31 of 14,047 detections). Each remaining pixel is matched to the nearest fire perimeter within 5 km.</p>
+          </figcaption>
+          <div class="legend" data-part="legend"></div>
+          <div class="chart" data-part="chart" role="img" aria-label="Map of GOES-18 fire pixels around Los Angeles, January 7 to 31, 2025"></div>
+        </figure>
+      </div>
     </section>
 
-    <section class="notes" id="data-notes">
-      <h2>Data and method</h2>
-      <p id="data-summary"></p>
-      <ul>
-        <li><strong>GOES-18 Fire/Hot Spot Characterization</strong> (<code>ABI-L2-FDCC</code>, AWS bucket <code>noaa-goes18</code>): fire mask and fire radiative power for every 5-minute scan.</li>
-        <li><strong>GOES-16</strong> (<code>noaa-goes16</code>), first 48 hours only, as an independent check.</li>
-        <li><strong>NIFC WFIGS</strong> final perimeters, origins and discovery times. Lidia and Sunset have no perimeter and are matched by distance and time.</li>
-        <li><strong>Summer 2026 western US</strong> fire data from our Project 3, for the usual daily cycle.</li>
-        <li><strong>Natural Earth</strong> coastline. Times are Pacific Standard Time.</li>
-      </ul>
-      <p>Power is a rate, so every value is averaged over the scans in its time step, never summed. Pixels flagged as cloud
-        or smoke (<span id="nopower-share"></span> here) get the average power of nearby pixels. Full processing steps:
-        <a href="visualizations/static/README.md">visualizations/static/README.md</a>.</p>
+    <!-- ================================================================ 8. what it means -->
+    <section class="chapter" id="c8" data-chapter="What it means" data-sky="morning">
+      <div class="chapter-head">
+        <p class="step-kicker">Chapter 8 · What it means</p>
+        <h2>The night is not a safe assumption</h2>
+      </div>
+      <div class="takeaways">
+        <article>
+          <p class="big">3 p.m.</p>
+          <h3>The rule is real</h3>
+          <p>Across the lower 48 states, fire power peaks in the early afternoon, between 1 and 2 p.m. local solar time,
+            and falls at night. In the western summer the peak is 3 p.m. Fire crews plan their days around it.</p>
+        </article>
+        <article>
+          <p class="big">11 p.m.</p>
+          <h3>Wind breaks it</h3>
+          <p>Fires that start in strong wind burn in one burst within hours of starting, at whatever hour that is. In
+            Los Angeles the burst came after dark: Palisades peaked at 11 p.m., six hours after sunset.</p>
+        </article>
+        <article>
+          <p class="big">1 minute</p>
+          <h3>The first hours are the fire</h3>
+          <p>Half or more of the energy came out on day one. A satellite saw the start within minutes. The time that
+            mattered was measured in hours, not days.</p>
+        </article>
+      </div>
+      <div class="notes">
+        <h3>What the satellite cannot tell us</h3>
+        <ul>
+          <li>A pixel is about 6 km². The satellite sees that something in it is burning, not which street.</li>
+          <li>Fire power is what reaches the sensor. Thick smoke and cloud hide heat, so quiet hours can be partly
+            missing data. About <span data-part="nopower"></span> of Los Angeles fire pixels had no power value and were
+            filled from their neighbours.</li>
+          <li>Energy totals are radiated energy only and are good to about a factor of two.</li>
+          <li>Buildings lost, lives lost and wind speeds on this page do not come from the satellite. They are official
+            counts, listed below.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================================ method -->
+    <section class="chapter method" id="method" data-chapter="Data and method" data-sky="morning">
+      <div class="notes">
+        <h2>Data and method</h2>
+        <p id="data-summary"></p>
+        <ul>
+          <li><strong>GOES-18 Fire/Hot Spot Characterization</strong> (<code>ABI-L2-FDCC</code>, NOAA Open Data on AWS,
+            bucket <code>noaa-goes18</code>): fire mask and fire radiative power for every 5-minute scan. Los Angeles:
+            every scan, January 7 to 31, 2025.</li>
+          <li><strong>GOES-16</strong> (<code>noaa-goes16</code>): the first 48 hours over Los Angeles as an independent
+            check, and the fire library before 2023.</li>
+          <li id="west-note" hidden></li>
+          <li id="library-note" hidden></li>
+          <li><strong>Summer profile</strong>: GOES-18, western US, July 13 to August 31, 2026, from our Project 3.</li>
+          <li><strong>NIFC WFIGS</strong> final perimeters, origins and discovery times for the Los Angeles fires. Lidia
+            and Sunset have no perimeter and are matched by distance and time.</li>
+          <li><strong>Natural Earth</strong> coastline and land. US Census Bureau state outlines (via us-atlas).</li>
+          <li><strong>Background of the Los Angeles maps</strong>, drawn for orientation only: shaded relief computed from
+            Mapzen Terrain Tiles on AWS Open Data (USGS 3DEP and SRTM elevation); freeways from US Census Bureau
+            TIGER/Line 2024 primary roads.</li>
+        </ul>
+        <p>Power is a rate, so every value is averaged over the scans in its time step, never summed. Night is defined by
+          the sun’s position at the fire, not by the clock. Times are local clock time. Full processing steps:
+          <a href="visualizations/static/README.md">visualizations/static/README.md</a>.</p>
+        <h3>Figures that do not come from the satellite</h3>
+        <ul id="fact-sources"></ul>
+        <h3>Photographs</h3>
+        <ul>
+          <li>The Palisades Fire from UCLA, January 7, 2025, 9:21 p.m.: BulkyOS,
+            <a href="https://commons.wikimedia.org/wiki/File:Palisades_Fire_from_UCLA_0671.jpg">Wikimedia Commons</a>,
+            <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>. Cropped.</li>
+          <li>Houses burning on a Los Angeles hillside, January 2025: via NBC News.</li>
+          <li>Firefighter jumping a fence, Palisades Fire, January 7, 2025: Ethan Swope / AP; senior-centre resident
+            evacuated as the Eaton Fire approaches Altadena: Ethan Swope / AP; a house burning in the Palisades Fire:
+            The Associated Press. All three via NPR, <a href="https://thepublicsradio.org/npr/see-some-of-the-most-terrifying-and-dramatic-pictures-of-california-wildfire-devastation/">“See some of the most terrifying and dramatic pictures
+            of California wildfire devastation”</a>, January 13, 2025. Copyright The Associated Press.</li>
+          <li>Neighbourhoods destroyed by the Palisades Fire, January 9, 2025: Robert Gauthier / Los Angeles Times, in
+            <a href="https://www.latimes.com/california/story/2025-01-16/mapping-los-angeles-damage-from-the-eaton-and-palisades-fires-altadena-pasadena">“Mapping the damage from the Eaton and Palisades fires”</a>, January 16, 2025.</li>
+          <li>The Eaton Fire on the slopes of Mount Wilson, January 8, 2025: Matt Muller, USDA Forest Service, public domain,
+            <a href="https://commons.wikimedia.org/wiki/File:Eaton_Fire_on_2025-1-8_(cropped).jpg">Wikimedia Commons</a>.</li>
+          <li>Memorial for the Eaton Fire victims, Altadena, July 7, 2025: Mario Tama / Getty Images, via
+            <a href="https://abcnews.com/US/cause-determined-deadly-2025-eaton-fire-southern-california/story?id=135362924">ABC News</a>.</li>
+          <li>Satellite view of homes burned by the Eaton Fire: Maxar Technologies, via
+            <a href="https://www.nbclosangeles.com/news/california-wildfires/eaton-fire-satellite-images-before-after-images/3599373/">NBC Los Angeles</a>.</li>
+          <li>Satellite image of the Palisades Fire smoke, January 7, 2025: NASA, via Sean Greene,
+            <a href="https://www.latimes.com/california/story/2025-01-09/maps-show-los-angeles-county-palisades-fires-rapid-spread-in-first-day">“These maps show Palisades fire’s rapid spread in first day”</a>, Los Angeles Times,
+            January 9, 2025.</li>
+          <li>Altadena after the Eaton Fire, January 13, 2025: Grigory Heaton,
+            <a href="https://commons.wikimedia.org/wiki/File:20240113-eaton-fire-destruction-altadena-lake.jpg">Wikimedia Commons</a>,
+            <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.</li>
+        </ul>
+        <p class="byline">Steven Ngo, Aditya Mittal and Leo Wong · DSC 106, UC San Diego</p>
+      </div>
     </section>
   </main>
 
   <div class="tooltip" id="tooltip" role="status" aria-live="polite" hidden></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-  <script src="js/main.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

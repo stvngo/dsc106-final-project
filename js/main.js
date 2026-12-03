@@ -9,7 +9,6 @@ import { sky } from "./sky.js";
 import { initWind } from "./wind.js";
 import { fmtInt, fmtWhen, parseTime } from "./util.js";
 import * as cold from "./charts/cold.js";
-import * as detection from "./charts/detection.js";
 import * as gigawatt from "./charts/gigawatt.js";
 import * as globe from "./charts/globe.js";
 import * as burst from "./charts/burst.js";
@@ -23,7 +22,7 @@ import * as usmap from "./charts/usmap.js";
 import * as yearclock from "./charts/yearclock.js";
 
 const d3 = window.d3;
-const CHARTS = { burst, cold, detection, gigawatt, globe, heartbeats, homes, hours, night, pixel, swap, usmap, yearclock };
+const CHARTS = { burst, cold, gigawatt, globe, heartbeats, homes, hours, night, pixel, swap, usmap, yearclock };
 /* Which extra data file a chart needs, if any. */
 const NEEDS = { yearclock: "us", usmap: "us", heartbeats: "library", burst: "library" };
 

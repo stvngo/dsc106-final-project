@@ -2,6 +2,7 @@
 """Build the data files behind the "wider story" chapters.
 
   data/us_year.json        lower 48 states, all of 2025: fire power by day and hour, and by map cell
+  data/us_days.json        lower 48 states, 2025: fire energy by map cell and day, for the map that plays the year
   data/fire_library.json   four days each of well-known fires, plus Palisades and Eaton
 
 Inputs are the CSVs written by scripts/fetch_national.sh and scripts/fetch_context.sh into
@@ -12,7 +13,8 @@ once within two hours are dropped, cloud-flagged pixels get the local mean power
 power is averaged over the scans in each time step, never summed.
 
 Usage
-  python scripts/build_context_data.py
+  python scripts/build_context_data.py            # everything
+  python scripts/build_context_data.py --us-only  # only the lower 48 files (needs only the us_2025_* downloads)
 """
 import json
 import sys
@@ -215,7 +217,7 @@ def us():
                 r += [m, round(float(v), 2)]
         cell_rows.append(r)
 
-    return dict(
+    year = dict(
         meta=dict(satellite="GOES-16 and GOES-19", product="ABI-L2-FDCC", bbox=US_BBOX, year=2025, everyMin=30, timezone="local solar time",
                   scans=int(len(scans)), boxPixels=int(n_box), rawPixels=int(n_raw), keptPixels=int(len(d)), cellDeg=CELL,
                   missingHours=int(np.isnan(gw.values).sum()), energyTJ=round(float(d.tj.sum()), 0),
@@ -228,6 +230,37 @@ def us():
         regions=regions,
         cells=cell_rows,
     )
+    return year, us_days(d, names, days, (have.values > 0).reshape(-1, 24).sum(axis=1))
+
+
+def us_days(d, names, days, scanned_hours):
+    """Fire energy per map cell and per day (local solar date), for the map that plays the year.
+    Cells are stored as [lon, lat, day, TJ, day, TJ, ...] with days counted from January 1 and
+    only days with at least 0.005 TJ listed. Also the daily total for the country and each region,
+    and how many hours of each day had a scan."""
+    d = d.copy()
+    d["day"] = d.hour.dt.day_of_year - 1
+    by_cell = d.groupby(["cx", "cy", "day"]).tj.sum()
+    totals = by_cell.groupby(level=[0, 1]).sum()
+    keep = totals[totals >= 0.01].index
+    rows = []
+    for (cx, cy), g in by_cell[by_cell.index.droplevel(2).isin(keep)].groupby(level=[0, 1]):
+        r = [round(float(cx), 2), round(float(cy), 2)]
+        for (_, _, day), v in g.items():
+            if v >= 0.005:
+                r += [int(day), round(float(v), 2)]
+        if len(r) > 2:
+            rows.append(r)
+    n = len(days)
+    daily = d.groupby("day").tj.sum().reindex(range(n), fill_value=0)
+    by_region = d.pivot_table(index="region", columns="day", values="tj", aggfunc="sum", fill_value=0).reindex(index=names, columns=range(n), fill_value=0)
+    return dict(
+        meta=dict(year=2025, cellDeg=CELL, timezone="local solar time", unit="TJ", days=n, firstDay=days[0]),
+        dayTJ=[round(float(v), 1) for v in daily.values],
+        regions=[dict(name=r, dayTJ=[round(float(v), 1) for v in by_region.loc[r].values]) for r in names],
+        scannedHours=[int(h) for h in scanned_hours],
+        cells=rows,
+    )
 
 
 def write(name, obj):
@@ -237,17 +270,12 @@ def write(name, obj):
 
 
 def main():
-    lib = library()
-    for f in lib["fires"]:
-        print(f"  {f['name']:<10} {f['group']:<6} peak {f['peakGW']:>5} GW at {f['peakTime']}  night share {f['nightShare']:.0%} "
-              f"(night is {f['nightHours']:.0%} of the window)  missing {f['missing']:.0%}")
-    for f in lib["dropped"]:
-        print(f"  dropped {f['name']}: {f['why']}")
-    write("fire_library.json", lib)
-
+    us_only = "--us-only" in sys.argv[1:]
+    if not us_only:
+        build_library()
     have = [k for k in US_PARTS if (RAW / f"us_2025_{k}.csv").exists()]
     if len(have) == len(US_PARTS):
-        w = us()
+        w, days = us()
         m = w["meta"]
         print(f"  US 2025: {m['scans']} scans, {m['keptPixels']} of {m['rawPixels']} pixels kept ({m['boxPixels']} in the box), "
               f"{m['missingHours']} hours without a scan, peak hour {w['peakHour']}, night share {w['nightShare']:.0%}, {len(w['cells'])} map cells "
@@ -255,8 +283,20 @@ def main():
         for r in w["regions"]:
             print(f"    {r['name']:<22} {r['energyTJ']:>9.0f} TJ  peak hour {int(np.argmax(r['hours']))}  biggest month {int(np.argmax(r['months'])) + 1}")
         write("us_year.json", w)
+        print(f"  US 2025 by day: {len(days['cells'])} cells, {sum((len(c) - 2) // 2 for c in days['cells'])} cell-days")
+        write("us_days.json", days)
     else:
         print("  US 2025: not all parts downloaded, skipped")
+
+
+def build_library():
+    lib = library()
+    for f in lib["fires"]:
+        print(f"  {f['name']:<10} {f['group']:<6} peak {f['peakGW']:>5} GW at {f['peakTime']}  night share {f['nightShare']:.0%} "
+              f"(night is {f['nightHours']:.0%} of the window)  missing {f['missing']:.0%}")
+    for f in lib["dropped"]:
+        print(f"  dropped {f['name']}: {f['why']}")
+    write("fire_library.json", lib)
 
 
 if __name__ == "__main__":

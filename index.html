@@ -207,29 +207,59 @@
         </div>
       </div>
 
-      <div class="feature wide" data-needs="us">
-        <div class="feature-text">
-          <h3>Different places, different seasons, one clock</h3>
-          <p>The same scans on a map. Fire moves around the country through the year, from the Southeast and the
-            Plains in spring to the West in summer. The hour it peaks does not move.</p>
-          <p class="hint">Hover the map for a region’s year and day.</p>
-        </div>
-        <figure class="chart-card" data-chart="usmap">
-          <figcaption>
-            <h4 class="chart-title" data-part="title"></h4>
-            <p class="chart-sub" data-part="sub"></p>
-          </figcaption>
-          <div class="controls">
-            <span class="control-group">
-              <button type="button" class="play" data-part="play" aria-label="Play the year month by month">
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="icon-play" d="M4 2.5v11l9-5.5z"/><path class="icon-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>
-              </button>
-              <div class="segmented wrap" data-part="months" role="group" aria-label="Month"></div>
-            </span>
+      <div class="scrolly year-map" data-needs="us-days" data-progress="pinned">
+        <div class="stage">
+          <figure class="chart-card" data-chart="usmap">
+            <figcaption>
+              <h4 class="chart-title">A year of fire, week by week</h4>
+              <p class="chart-sub" data-part="sub"></p>
+            </figcaption>
             <div class="legend" data-part="legend"></div>
-          </div>
-          <div class="chart" data-part="chart" role="img" aria-label="Map of the lower 48 states showing where GOES satellites detected fire in 2025"></div>
-        </figure>
+            <div class="chart" data-part="chart" role="img" aria-label="Map of the lower 48 states showing where GOES satellites detected fire in 2025, one week at a time"></div>
+            <div class="usmap-strip" data-part="strip" aria-hidden="true"></div>
+          </figure>
+        </div>
+        <div class="steps">
+          <article class="step" data-date="2025-01-01">
+            <h3>Different places, different seasons, one clock</h3>
+            <p>The same scans on a map. Each dot is the fire seen in one 10 km square over the past week.
+              <strong>Scrolling now moves the calendar.</strong></p>
+          </article>
+          <article class="step" data-date="2025-01-11">
+            <p>January 7: the Palisades and Eaton fires. The week to January 11 is the biggest of the year outside
+              summer, and <strong>95% of it is in the West</strong>, nearly all of it around Los Angeles.</p>
+          </article>
+          <article class="step" data-date="2025-02-25">
+            <p>Late winter belongs to the Southeast and Texas: hundreds of small fires from the Gulf Coast to Georgia.
+              The biggest square this week gives off about 1% of what Palisades did in its first week.</p>
+          </article>
+          <article class="step" data-date="2025-03-18">
+            <p>In mid-March the southern Plains flare up. <strong>Oklahoma alone has half</strong> of the country’s fire
+              energy this week, and Texas another fifth.</p>
+          </article>
+          <article class="step" data-date="2025-04-12">
+            <p>April is when ranchers burn the tallgrass prairie of the Flint Hills. <strong>Kansas has half</strong> of
+              the week’s fire energy.</p>
+          </article>
+          <article class="step" data-date="2025-07-30">
+            <p>From late June the West takes over. For eleven weeks it never has less than <strong>78%</strong> of the
+              country’s fire. In late July the biggest fires burn on the Grand Canyon’s North Rim and in central Utah.</p>
+          </article>
+          <article class="step" data-date="2025-08-08">
+            <p>The week to August 8 is the biggest of the year: <strong>14% of 2025’s fire energy in seven days</strong>,
+              most of it in California’s Central Coast ranges and northwestern Colorado.</p>
+          </article>
+          <article class="step" data-date="2025-10-20">
+            <p>By October the West goes quiet. The Southeast leads again, with two-thirds of the fire energy from October
+              to December, in small fires across Alabama, Georgia, Arkansas and Mississippi.</p>
+          </article>
+          <article class="step" data-date="year">
+            <p>All of 2025 at once: the West has <strong>73%</strong> of the year’s fire energy, and July to September
+              61%. The places and the seasons change. The hour does not: in every region, fire peaks in the
+              <strong>1 or 2 p.m. hour</strong>, local solar time.</p>
+            <p class="hint">Hover the map for a region’s year and day.</p>
+          </article>
+        </div>
       </div>
     </section>
 

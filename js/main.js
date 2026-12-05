@@ -24,7 +24,7 @@ import * as yearclock from "./charts/yearclock.js";
 const d3 = window.d3;
 const CHARTS = { burst, cold, gigawatt, globe, heartbeats, homes, hours, night, pixel, swap, usmap, yearclock };
 /* Which extra data file a chart needs, if any. */
-const NEEDS = { yearclock: "us", usmap: "us", heartbeats: "library", burst: "library" };
+const NEEDS = { yearclock: "us", usmap: "us-days", heartbeats: "library", burst: "library" };
 
 const registry = new Map();
 
@@ -123,19 +123,21 @@ async function init() {
     return;
   }
   const NAME = Object.fromEntries(data.fires.map((f) => [f.id, f.name]));
-  const [states, context, us, library] = await Promise.all([
+  const [states, context, us, usDays, library] = await Promise.all([
     d3.json("data/states.geojson").catch(() => null),
     d3.json("data/la_context.json").catch(() => null),
     optional("data/us_year.json", "us"),
+    optional("data/us_days.json", "us-days"),
     optional("data/fire_library.json", "library"),
   ]);
-  const ctx = { data, NAME, facts: FACTS, sky, states, context, us, library };
+  const ctx = { data, NAME, facts: FACTS, sky, states, context, us, usDays, library };
 
   writeFacts(data);
   writeContextNotes(us, library);
   sky.update(0);
   build(ctx, null);
   if (us && states) build(ctx, "us");
+  if (us && usDays && states) build(ctx, "us-days");
   if (library) build(ctx, "library");
   initScroll(registry);
   revealOnEnter();

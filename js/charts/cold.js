@@ -67,9 +67,11 @@ export function create(root, { data, context, sky }) {
     const all = burning.flatMap((d) => d.p.map(proj));
     const low = d3.max(all, (c) => c[1]);
     const mid = d3.mean(all.filter((c) => c[1] > low - H * 0.08), (c) => c[0]);
-    svg.append("text").attr("class", "label small mono map-label").attr("x", Math.min(W - 16, Math.max(16, mid))).attr("y", low + 26)
-      .attr("text-anchor", mid > W - 180 ? "end" : mid < 180 ? "start" : "middle")
+    // Centred under the fire, but moved in from the edge so the whole line stays on screen.
+    const caption = svg.append("text").attr("class", "label small mono map-label").attr("y", low + 26).attr("text-anchor", "middle")
       .text("GOES-18 fire pixels, 11 p.m. to midnight");
+    const half = caption.node().getComputedTextLength() / 2;
+    caption.attr("x", Math.max(16 + half, Math.min(W - 16 - half, mid)));
 
     // Colour key: power per pixel on the same square-root scale as the map.
     const kw = narrow ? 150 : 200;

@@ -52,6 +52,12 @@ strong { font-weight: 600; }
 .cold-line { font: 400 clamp(28px, 4.6vw, 54px)/1.14 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
 .cold-line strong { font-weight: 500; color: var(--ember); }
 .cold-line.dim { color: var(--ink-2); }
+.cold-text { transition: opacity 0.5s ease; }
+.cold-annot { opacity: 0; transition: opacity 0.5s ease; }
+.cold.show-data .cold-annot { opacity: 1; }
+.cold.show-data .cold-text { opacity: 0; pointer-events: none; }
+.cold-toggle { position: absolute; right: 24px; bottom: 18%; z-index: 2; background: rgb(0 0 0 / 0.45); color: var(--ink); border-color: var(--ember); backdrop-filter: blur(4px); }
+@media (prefers-reduced-motion: reduce) { .cold-text, .cold-annot { transition: none; } }
 .title-block { min-height: 100vh; min-height: 100svh; display: grid; align-content: center; gap: 20px; padding-bottom: 12vh; }
 h1 { font: 400 clamp(56px, 11vw, 132px)/0.94 var(--display); letter-spacing: -0.03em; }
 .dek { font: 400 clamp(18px, 1.8vw, 21px)/1.5 var(--font); color: var(--ink-2); max-width: 36rem; }
@@ -157,6 +163,7 @@ main { display: block; position: relative; z-index: 1; }
   body { font-size: 16px; }
   .cold-map { -webkit-mask-image: linear-gradient(transparent 24%, #000 36%, #000 76%, transparent); mask-image: linear-gradient(transparent 24%, #000 36%, #000 76%, transparent); }
   .cold-text { padding-top: 22vh; }
+  .cold-toggle { bottom: 27%; right: 16px; }
   .rail-dots { display: none; }
   .rail-note { margin-left: auto; }
   .chapter { padding: 14vh 0; }

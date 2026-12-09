@@ -52,6 +52,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .grid line { stroke: var(--line); }
 .grid path { display: none; }
 .label.strong { fill: var(--ink); font-weight: 600; }
+.cold-fire { font-size: 14px; fill: var(--ink-2); }
+.cold-fire .strong { fill: var(--ink); font-weight: 600; }
 .label.small, .label .small { font-size: 11px; fill: var(--muted); font-weight: 400; }
 .label.mono { font-family: var(--mono); letter-spacing: 0.04em; }
 .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }

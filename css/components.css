@@ -208,3 +208,16 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 /* The gigawatt towers rise in one by one each time their figure fades in. */
 .is-shown .gw-block { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .swap > [data-show-on] { transition: none; } }
+
+/* ---------------------------------------------------------------- the year map (Fig. 5), played by scrolling */
+.year-map .steps { gap: 0; }               /* js/charts/usmap.js spaces the cards by date */
+.usmap-date { position: absolute; left: 6px; bottom: 6px; display: grid; gap: 2px; pointer-events: none; }
+.usmap-date-day { font: 400 clamp(26px, 3vw, 38px)/1 var(--display); letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.usmap-date-note { font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.usmap-strip { margin: 8px auto 0; }
+.usmap-strip svg { display: block; overflow: visible; }
+.strip-area { fill: var(--ink-2); opacity: 0.45; }
+.strip-window { fill: var(--accent); opacity: 0.35; }
+.strip-dim { fill: var(--surface); opacity: 0.55; }
+.strip-head { stroke: var(--accent); stroke-width: 1.5; }
+.strip-tick { stroke: var(--rule); }
